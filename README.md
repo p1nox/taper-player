@@ -1,40 +1,62 @@
 # Taper Player
 
-A fan-made, open-source, Winamp-skinned desktop player for the
+A fan-made, open-source desktop player for the
 [Aadam Jacobs Collection](https://archive.org/details/aadamjacobs) on the
-Internet Archive. Tauri + React + Webamp. See [SPEC.md](SPEC.md) for the full
-v0.1 technical spec.
+Internet Archive. Tauri 2 + React 19 + TypeScript with a Spotify-style UI
+and an HTML5 Audio engine.
 
 This is a fan tribute, not an official project. It streams public recordings
 from archive.org and is unaffiliated with the AJC project.
 
-## Architecture (short form)
+## At a glance
 
-- **Single integrated window** — Spotify-style left nav (Search / Artists /
-  Years / Venues), main browse area, and Webamp pinned in a 290 px sidebar on
-  the right. The entire chrome is styled to match Winamp 2 "Base 2.0".
-- **Rust side** — a thin `reqwest`-based proxy to `archive.org` with a
-  concurrency cap (4), 200 ms minimum inter-request gap, and retry/backoff on
-  429/503/5xx.
-- **Data** — the client fetches a prebuilt index (shows.min.json,
-  search.index.json, meta.json) from
-  `raw.githubusercontent.com/<owner>/taper-player-index/main/data`. If that
-  repo is unavailable the app falls back to live paginated IA advanced search
-  so development is self-contained. MiniSearch runs entirely in-memory.
-- **Playback** — a `PlayerContext` owns the Webamp instance and exposes
-  `play()` / `queue()`. The Show Detail overlay and quick-play buttons call
-  those methods directly — Webamp owns the audio pipeline, EQ, visualizer,
-  and skin rendering.
+- **Single integrated window** — top bar with search and back/forward, left
+  Your-Library sidebar (Search / Artists / Years / Venues), main content
+  panel, always-visible bottom player bar.
+- **Custom HTML5 `AudioEngine`** — queue, shuffle, repeat, seek, volume.
+  No Webamp, no native audio pipeline.
+- **Polite Rust proxy** to archive.org — 4 concurrent, 200 ms min gap,
+  retry/backoff on 429/503/5xx, project-identifying `User-Agent`.
+- **Hybrid index** — prebuilt show manifest from `taper-player-index`
+  fetched over `raw.githubusercontent.com`, cached in `localStorage`, with
+  a live paginated IA advanced-search fallback if the manifest isn't
+  reachable. In-memory MiniSearch for fuzzy global search.
+- **MP3 VBR default, FLAC toggle** per show, selected on the show page.
 
-## Dev
+## Run it
 
-```
+```sh
 yarn install
 yarn tauri dev
 ```
 
-`yarn build` runs `tsc` + `vite build` and is a quick way to smoke-test the
-frontend without launching Tauri.
+`yarn build` (= `tsc && vite build`) is a fast frontend-only smoke test.
+
+See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for prerequisites, scripts,
+and debugging tips.
+
+## Documentation
+
+| Doc | What's in it |
+|-----|--------------|
+| [docs/SPEC.md](docs/SPEC.md) | Product spec for v0.1 — goals, scope, acceptance. |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Directory layout, provider composition, data flow diagrams. |
+| [docs/DATA.md](docs/DATA.md) | IA proxy, normalizers, index loader, cache, MiniSearch. |
+| [docs/PLAYER.md](docs/PLAYER.md) | `AudioEngine` state machine, `PlayerBar`, play-show flow. |
+| [docs/UI.md](docs/UI.md) | Design tokens, layout grid, view-by-view tour. |
+| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Dev setup, scripts, Tauri config, linting plans. |
+
+## Credits
+
+The collection and the work behind it:
+
+- **Aadam Jacobs** — for recording 10,000+ concerts and donating them to the
+  Internet Archive.
+- **Brian Emerick** and the volunteer digitization and cataloging team.
+- **The Internet Archive** — for hosting the collection.
+- **aadamjacobscollection.org** — the official project site.
+
+Taper Player is independent of and unaffiliated with any of the above.
 
 ## License
 
