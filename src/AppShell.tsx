@@ -1,0 +1,223 @@
+import { useEffect, useRef, type ReactNode } from "react";
+import "./ui/app.css";
+import { IndexProvider, useIndex } from "./data/IndexContext";
+import { MainContent } from "./MainContent";
+import { NavProvider, TabKey, useNav } from "./nav";
+import { PlayerBar } from "./player/PlayerBar";
+import { PlayerProvider } from "./player/PlayerContext";
+
+export function AppShell() {
+  return (
+    <PlayerProvider>
+      <NavProvider>
+        <IndexProvider>
+          <Shell />
+        </IndexProvider>
+      </NavProvider>
+    </PlayerProvider>
+  );
+}
+
+function Shell() {
+  const { goToShow } = useNav();
+  return (
+    <div className="sp-app">
+      <TopBar />
+      <div className="sp-app__body">
+        <Sidebar />
+        <main className="sp-app__content">
+          <MainContent />
+        </main>
+      </div>
+      <PlayerBar onOpenContext={goToShow} />
+    </div>
+  );
+}
+
+function TopBar() {
+  const { canBack, canForward, back, forward, current, goToTab, searchQuery, setSearchQuery } =
+    useNav();
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    // Focus the search box when the app loads.
+    inputRef.current?.focus();
+  }, []);
+
+  const onChange = (value: string) => {
+    setSearchQuery(value);
+    if (current.kind !== "tab" || current.tab !== "search") {
+      goToTab("search");
+    }
+  };
+
+  const clear = () => {
+    setSearchQuery("");
+    inputRef.current?.focus();
+  };
+
+  return (
+    <header className="sp-topbar">
+      <div className="sp-topbar__nav">
+        <button
+          type="button"
+          className="sp-topbar__nav-btn"
+          aria-label="Back"
+          disabled={!canBack}
+          onClick={back}
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          className="sp-topbar__nav-btn"
+          aria-label="Forward"
+          disabled={!canForward}
+          onClick={forward}
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </button>
+      </div>
+
+      <div className="sp-topbar__center">
+        <button
+          type="button"
+          className="sp-topbar__home"
+          aria-label="Home"
+          onClick={() => goToTab("search")}
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3 10l9-7 9 7v11a2 2 0 01-2 2h-4v-6H10v6H6a2 2 0 01-2-2V10z" />
+          </svg>
+        </button>
+        <div className="sp-topbar__search">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <circle cx="11" cy="11" r="7" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input
+            ref={inputRef}
+            type="text"
+            value={searchQuery}
+            onChange={(e) => onChange(e.currentTarget.value)}
+            placeholder="What do you want to play?"
+            spellCheck={false}
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              className="sp-topbar__clear"
+              aria-label="Clear"
+              onClick={clear}
+            >
+              ×
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="sp-topbar__right">
+        <a
+          href="https://archive.org/details/aadamjacobs"
+          target="_blank"
+          rel="noreferrer"
+          className="sp-topbar__source"
+        >
+          archive.org / aadamjacobs ↗
+        </a>
+      </div>
+    </header>
+  );
+}
+
+function Sidebar() {
+  const { current, goToTab } = useNav();
+  const { index } = useIndex();
+  const activeTab: TabKey | null =
+    current.kind === "tab" ? current.tab : null;
+
+  const items: { key: TabKey; label: string; hint: string; icon: ReactNode }[] = [
+    {
+      key: "search",
+      label: "Search",
+      hint: "All shows",
+      icon: (
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="11" cy="11" r="7" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+      ),
+    },
+    {
+      key: "artists",
+      label: "Artists",
+      hint: "By performer",
+      icon: (
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="7" r="4" />
+          <path d="M4 21v-2a4 4 0 014-4h8a4 4 0 014 4v2" />
+        </svg>
+      ),
+    },
+    {
+      key: "years",
+      label: "Years",
+      hint: "By recording year",
+      icon: (
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" />
+          <line x1="16" y1="2" x2="16" y2="6" />
+          <line x1="8" y1="2" x2="8" y2="6" />
+          <line x1="3" y1="10" x2="21" y2="10" />
+        </svg>
+      ),
+    },
+    {
+      key: "venues",
+      label: "Venues",
+      hint: "By place",
+      icon: (
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 1118 0z" />
+          <circle cx="12" cy="10" r="3" />
+        </svg>
+      ),
+    },
+  ];
+
+  return (
+    <nav className="sp-sidebar">
+      <div className="sp-sidebar__brand">Your Library</div>
+      <div className="sp-sidebar__nav">
+        {items.map((item) => (
+          <button
+            key={item.key}
+            type="button"
+            className={`sp-sidebar__item ${activeTab === item.key ? "sp-sidebar__item--active" : ""}`}
+            onClick={() => goToTab(item.key)}
+          >
+            <span className="sp-sidebar__icon">{item.icon}</span>
+            <span className="sp-sidebar__label">
+              <span>{item.label}</span>
+              <span className="sp-sidebar__hint">{item.hint}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+      <div className="sp-sidebar__spacer" />
+      {index && (
+        <div className="sp-sidebar__meta">
+          <div>
+            <strong>{index.shows.length.toLocaleString()}</strong> shows
+          </div>
+          <div>Source: {index.source}</div>
+          <div>Index: {index.meta.generatedAt.slice(0, 10)}</div>
+        </div>
+      )}
+    </nav>
+  );
+}
