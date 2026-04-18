@@ -20,6 +20,17 @@ export function YearsView() {
     return [...counts.entries()].sort((a, b) => a[0] - b[0]);
   }, [index]);
 
+  const decades = useMemo(() => {
+    const groups = new Map<number, [number, number][]>();
+    for (const entry of years) {
+      const decade = Math.floor(entry[0] / 10) * 10;
+      const list = groups.get(decade);
+      if (list) list.push(entry);
+      else groups.set(decade, [entry]);
+    }
+    return [...groups.entries()].sort((a, b) => a[0] - b[0]);
+  }, [years]);
+
   const [selected, setSelected] = useState<number | null>(
     years[0]?.[0] ?? null,
   );
@@ -41,19 +52,24 @@ export function YearsView() {
           Shows by recording year — {years.length} years in the collection
         </div>
       </header>
-      <div className="sp-year-grid">
-        {years.map(([year, n]) => (
-          <button
-            key={year}
-            type="button"
-            className={`sp-year-card ${year === selected ? "sp-year-card--active" : ""}`}
-            onClick={() => setSelected(year)}
-          >
-            <div className="sp-year-card__label">{year}</div>
-            <div className="sp-year-card__count">{n} shows</div>
-          </button>
-        ))}
-      </div>
+      {decades.map(([decade, entries]) => (
+        <div key={decade} className="sp-decade-group">
+          <header className="sp-decade-group__header">{decade}s</header>
+          <div className="sp-year-grid">
+            {entries.map(([year, n]) => (
+              <button
+                key={year}
+                type="button"
+                className={`sp-year-card ${year === selected ? "sp-year-card--active" : ""}`}
+                onClick={() => setSelected(year)}
+              >
+                <div className="sp-year-card__label">{year}</div>
+                <div className="sp-year-card__count">{n} shows</div>
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
       {selected != null && (
         <>
           <header className="sp-view__subheader">{selected}</header>
