@@ -41,6 +41,9 @@ export interface ShowDetail {
   source: string | null;
   taper: string | null;
   lineage: string | null;
+  description: string | null;
+  topics: string[];
+  itemSizeBytes: number | null;
   mp3: TrackFile[];
   flac: TrackFile[];
   hasFlac: boolean;

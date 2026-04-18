@@ -11,36 +11,64 @@ export function PlayerBar({ onOpenContext }: Props) {
   const { state, engine } = usePlayer();
   const current = state.currentIndex >= 0 ? state.queue[state.currentIndex] : null;
   const hasTrack = current != null;
+  const ctx = state.context;
+  const canOpen = !!ctx && !!onOpenContext;
+  const openContext = () => {
+    if (ctx && onOpenContext) onOpenContext(ctx.showId);
+  };
 
   return (
     <footer className="player-bar">
       <div className="player-bar__track">
-        <Cover
-          className="player-bar__cover"
-          showId={state.context?.showId ?? null}
-          placeholderSize={24}
-        />
+        {canOpen ? (
+          <button
+            type="button"
+            className="player-bar__cover-btn"
+            onClick={openContext}
+            title={ctx?.showTitle}
+            aria-label={`Open ${ctx?.showTitle ?? "show"}`}
+          >
+            <Cover
+              className="player-bar__cover"
+              showId={ctx?.showId ?? null}
+              placeholderSize={24}
+            />
+          </button>
+        ) : (
+          <Cover
+            className="player-bar__cover"
+            showId={ctx?.showId ?? null}
+            placeholderSize={24}
+          />
+        )}
         <div className="player-bar__meta">
           {hasTrack ? (
             <>
-              <div className="player-bar__title" title={current.title}>
-                {current.title}
-              </div>
+              {canOpen ? (
+                <button
+                  type="button"
+                  className="player-bar__title player-bar__title--link"
+                  onClick={openContext}
+                  title={current.title}
+                >
+                  {current.title}
+                </button>
+              ) : (
+                <div className="player-bar__title" title={current.title}>
+                  {current.title}
+                </div>
+              )}
               <button
                 className="player-bar__context"
-                onClick={() =>
-                  state.context && onOpenContext?.(state.context.showId)
-                }
-                disabled={!state.context || !onOpenContext}
-                title={state.context?.showTitle}
+                onClick={openContext}
+                disabled={!canOpen}
+                title={ctx?.showTitle}
               >
                 <span className="player-bar__artist">{current.artist}</span>
-                {state.context && (
+                {ctx && (
                   <>
                     <span className="player-bar__dot">·</span>
-                    <span className="player-bar__show">
-                      {state.context.showTitle}
-                    </span>
+                    <span className="player-bar__show">{ctx.showTitle}</span>
                   </>
                 )}
               </button>

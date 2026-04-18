@@ -40,8 +40,11 @@ interface IaMetadataResponse {
     source?: string | string[];
     taper?: string | string[];
     lineage?: string | string[];
+    description?: string | string[];
+    subject?: string | string[];
   };
   files?: IaMetadataFile[];
+  item_size?: number;
 }
 
 export async function iaSearch(query: string, page: number): Promise<IaSearchResponse> {
@@ -183,10 +186,49 @@ export function normalizeMetadata(
     source: asString(m.source),
     taper: asString(m.taper),
     lineage: asString(m.lineage),
+    description: htmlToPlainText(asString(m.description)),
+    topics: parseTopics(m.subject),
+    itemSizeBytes:
+      typeof res.item_size === "number" && Number.isFinite(res.item_size)
+        ? res.item_size
+        : null,
     mp3,
     flac,
     hasFlac: flac.length > 0,
   };
+}
+
+function htmlToPlainText(html: string | null): string | null {
+  if (!html) return null;
+  const withBreaks = html
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/(div|p|li|h[1-6])>/gi, "\n");
+  let text: string;
+  if (typeof DOMParser !== "undefined") {
+    const doc = new DOMParser().parseFromString(withBreaks, "text/html");
+    text = doc.body.textContent ?? "";
+  } else {
+    text = withBreaks.replace(/<[^>]+>/g, "");
+  }
+  return text.replace(/\n{3,}/g, "\n\n").trim() || null;
+}
+
+function parseTopics(v: unknown): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  const push = (raw: string) => {
+    for (const part of raw.split(/[;,]/)) {
+      const t = part.trim();
+      if (!t) continue;
+      const key = t.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(t);
+    }
+  };
+  if (Array.isArray(v)) for (const s of v) push(String(s));
+  else if (typeof v === "string") push(v);
+  return out;
 }
 
 function toTrack(identifier: string, f: IaMetadataFile): TrackFile {

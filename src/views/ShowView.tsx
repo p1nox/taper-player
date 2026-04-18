@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { formatDuration } from "../browse/helpers";
+import { formatBytes, formatDuration } from "../browse/helpers";
 import { iaMetadata, normalizeMetadata } from "../data/ia";
 import { useIndex } from "../data/IndexContext";
 import type {
@@ -273,6 +273,30 @@ export function ShowView({ showId, onBack }: Props) {
             <>
               <h4>Notes</h4>
               <p>{detail.notes}</p>
+            </>
+          )}
+          {detail?.description && (
+            <>
+              <h4>About</h4>
+              <p className="show-view__description">{detail.description}</p>
+            </>
+          )}
+          {detail && detail.topics.length > 0 && (
+            <>
+              <h4>Topics</h4>
+              <div className="show-view__topics">
+                {detail.topics.map((t) => (
+                  <span key={t} className="sp-chip sp-chip--sm sp-chip--static">
+                    {t}
+                  </span>
+                ))}
+              </div>
+            </>
+          )}
+          {detail?.itemSizeBytes != null && (
+            <>
+              <h4>Item size</h4>
+              <p>{formatBytes(detail.itemSizeBytes)}</p>
             </>
           )}
           <h4>Archive.org</h4>
