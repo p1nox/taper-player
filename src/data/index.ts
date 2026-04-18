@@ -119,17 +119,20 @@ async function fetchFromIa(
 
 export interface LoadOptions {
   onProgress?: (stage: string, detail?: string) => void;
+  forceRefresh?: boolean;
 }
 
 export async function loadIndex(opts: LoadOptions = {}): Promise<LoadedIndex> {
-  const { onProgress } = opts;
+  const { onProgress, forceRefresh } = opts;
 
-  const cache = readCache();
-  if (cache) {
-    onProgress?.("cache", `${cache.shows.length} shows (cached)`);
-    const search = buildSearch(cache.shows);
-    void revalidate(cache.meta);
-    return { shows: cache.shows, search, meta: cache.meta, source: "localStorage" };
+  if (!forceRefresh) {
+    const cache = readCache();
+    if (cache) {
+      onProgress?.("cache", `${cache.shows.length} shows (cached)`);
+      const search = buildSearch(cache.shows);
+      void revalidate(cache.meta);
+      return { shows: cache.shows, search, meta: cache.meta, source: "localStorage" };
+    }
   }
 
   onProgress?.("github", "fetching index");

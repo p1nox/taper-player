@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { openUrl } from "@tauri-apps/plugin-opener";
 import "./ui/app.css";
 import { AboutDialog } from "./AboutDialog";
 import { IndexProvider, useIndex } from "./data/IndexContext";
@@ -6,6 +7,9 @@ import { MainContent } from "./MainContent";
 import { NavProvider, TabKey, useNav } from "./nav";
 import { PlayerBar } from "./player/PlayerBar";
 import { PlayerProvider } from "./player/PlayerContext";
+import { RefreshDialog } from "./RefreshDialog";
+
+const AJC_URL = "https://archive.org/details/aadamjacobs";
 
 export function AppShell() {
   return (
@@ -33,6 +37,7 @@ function Shell() {
       </div>
       <PlayerBar onOpenContext={goToShow} />
       {isAboutOpen && <AboutDialog onClose={() => setIsAboutOpen(false)} />}
+      <RefreshDialog />
     </div>
   );
 }
@@ -40,6 +45,7 @@ function Shell() {
 function TopBar({ onOpenAbout }: { onOpenAbout: () => void }) {
   const { canBack, canForward, back, forward, current, goToTab, searchQuery, setSearchQuery } =
     useNav();
+  const { refresh, refreshing } = useIndex();
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -135,15 +141,111 @@ function TopBar({ onOpenAbout }: { onOpenAbout: () => void }) {
 
       <div className="sp-topbar__right">
         <a
-          href="https://archive.org/details/aadamjacobs"
-          target="_blank"
-          rel="noreferrer"
+          href={AJC_URL}
           className="sp-topbar__source"
+          onClick={(e) => {
+            e.preventDefault();
+            void openUrl(AJC_URL);
+          }}
         >
-          archive.org / aadamjacobs ↗
+          <span>Aadam Jacobs Collection</span>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" />
+            <polyline points="15 3 21 3 21 9" />
+            <line x1="10" y1="14" x2="21" y2="3" />
+          </svg>
         </a>
+        <TopBarMenu
+          onOpenAbout={onOpenAbout}
+          onRefresh={refresh}
+          refreshing={refreshing}
+        />
       </div>
     </header>
+  );
+}
+
+function TopBarMenu({
+  onOpenAbout,
+  onRefresh,
+  refreshing,
+}: {
+  onOpenAbout: () => void;
+  onRefresh: () => void;
+  refreshing: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDocClick = (e: MouseEvent) => {
+      if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onDocClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDocClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const choose = (fn: () => void) => {
+    setOpen(false);
+    fn();
+  };
+
+  return (
+    <div className="sp-topbar__menu" ref={wrapRef}>
+      <button
+        type="button"
+        className="sp-topbar__menu-btn"
+        aria-label="More options"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden>
+          <circle cx="5" cy="12" r="2" />
+          <circle cx="12" cy="12" r="2" />
+          <circle cx="19" cy="12" r="2" />
+        </svg>
+      </button>
+      {open && (
+        <div className="sp-topbar__menu-pop" role="menu">
+          <button
+            type="button"
+            role="menuitem"
+            className="sp-topbar__menu-item"
+            disabled={refreshing}
+            onClick={() => choose(onRefresh)}
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <polyline points="23 4 23 10 17 10" />
+              <polyline points="1 20 1 14 7 14" />
+              <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15" />
+            </svg>
+            <span>{refreshing ? "Refreshing collection…" : "Refresh collection"}</span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className="sp-topbar__menu-item"
+            onClick={() => choose(onOpenAbout)}
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="16" x2="12" y2="12" />
+              <line x1="12" y1="8" x2="12.01" y2="8" />
+            </svg>
+            <span>About</span>
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 
