@@ -110,7 +110,7 @@ a {
   grid-template-columns: auto 140px 1fr 220px;
   align-items: center;
   gap: 12px;
-  padding: 0 16px;
+  padding: 0 16px 0 0;
   background: var(--bg-900);
   -webkit-app-region: drag;
 }
@@ -118,13 +118,30 @@ a {
 .sp-topbar__brand {
   display: flex;
   align-items: center;
-  padding-left: 70px;
   -webkit-app-region: no-drag;
+}
+
+.sp-topbar__brand-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: inherit;
+}
+
+.sp-topbar__brand-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 .sp-topbar__logo {
   display: block;
-  height: 32px;
+  height: 56px;
   width: auto;
 }
 
@@ -1294,4 +1311,107 @@ a {
 .sp-split__right::-webkit-scrollbar-thumb:hover {
   background-color: rgba(255, 255, 255, 0.28);
   background-clip: content-box;
+}
+
+/* ================================================================
+   About dialog
+   ================================================================ */
+
+.about-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 24px;
+}
+
+.about-dialog {
+  position: relative;
+  background: var(--bg-800, #1f1f1f);
+  border-radius: var(--radius-md, 8px);
+  box-shadow: var(--shadow-lg, 0 20px 60px rgba(0, 0, 0, 0.5));
+  max-width: 520px;
+  width: 100%;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  padding: 32px 36px;
+  color: var(--fg);
+}
+
+.about-dialog__close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  appearance: none;
+  background: transparent;
+  border: none;
+  color: var(--fg-dim);
+  font-size: 24px;
+  line-height: 1;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.about-dialog__close:hover {
+  background: var(--bg-500);
+  color: var(--fg);
+}
+
+.about-dialog__logo {
+  display: block;
+  margin: 8px auto 20px;
+  max-width: 240px;
+  width: 100%;
+  height: auto;
+}
+
+.about-dialog__body {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--fg);
+}
+
+.about-dialog__body h1,
+.about-dialog__body h2,
+.about-dialog__body h3 {
+  margin: 1.2em 0 0.4em;
+  font-weight: 700;
+}
+
+.about-dialog__body h1 {
+  font-size: 20px;
+  text-align: center;
+  margin-top: 0;
+}
+
+.about-dialog__body h2 {
+  font-size: 16px;
+  color: var(--fg-dim);
+}
+
+.about-dialog__body p {
+  margin: 0 0 0.8em;
+}
+
+.about-dialog__body ul {
+  padding-left: 20px;
+  margin: 0 0 0.8em;
+}
+
+.about-dialog__body li {
+  margin-bottom: 0.3em;
+}
+
+.about-dialog__body a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.about-dialog__body a:hover {
+  text-decoration: underline;
 }

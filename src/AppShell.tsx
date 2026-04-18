@@ -1,5 +1,6 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import "./ui/app.css";
+import { AboutDialog } from "./AboutDialog";
 import { IndexProvider, useIndex } from "./data/IndexContext";
 import { MainContent } from "./MainContent";
 import { NavProvider, TabKey, useNav } from "./nav";
@@ -20,9 +21,10 @@ export function AppShell() {
 
 function Shell() {
   const { goToShow } = useNav();
+  const [isAboutOpen, setIsAboutOpen] = useState(false);
   return (
     <div className="sp-app">
-      <TopBar />
+      <TopBar onOpenAbout={() => setIsAboutOpen(true)} />
       <div className="sp-app__body">
         <Sidebar />
         <main className="sp-app__content">
@@ -30,11 +32,12 @@ function Shell() {
         </main>
       </div>
       <PlayerBar onOpenContext={goToShow} />
+      {isAboutOpen && <AboutDialog onClose={() => setIsAboutOpen(false)} />}
     </div>
   );
 }
 
-function TopBar() {
+function TopBar({ onOpenAbout }: { onOpenAbout: () => void }) {
   const { canBack, canForward, back, forward, current, goToTab, searchQuery, setSearchQuery } =
     useNav();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -59,7 +62,14 @@ function TopBar() {
   return (
     <header className="sp-topbar">
       <div className="sp-topbar__brand">
-        <img src="/logo.png" alt="Taper Player" className="sp-topbar__logo" />
+        <button
+          type="button"
+          className="sp-topbar__brand-btn"
+          aria-label="About Taper Player"
+          onClick={onOpenAbout}
+        >
+          <img src="/logo.png" alt="Taper Player" className="sp-topbar__logo" />
+        </button>
       </div>
       <div className="sp-topbar__nav">
         <button
