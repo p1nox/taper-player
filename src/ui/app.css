@@ -588,6 +588,19 @@ a {
   color: var(--accent-dim);
 }
 
+.sp-decade-group {
+  margin-bottom: 18px;
+}
+
+.sp-decade-group__header {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--fg-dim);
+  margin: 14px 0 10px;
+}
+
 .sp-year-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
@@ -658,12 +671,22 @@ a {
   justify-content: center;
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  flex-shrink: 0;
 }
 
 .show-view__cover svg {
   width: 96px;
   height: 96px;
   color: var(--accent);
+}
+
+.sp-cover__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
 }
 
 .show-view__header-text {
@@ -914,6 +937,7 @@ a {
   justify-content: center;
   color: var(--accent);
   flex-shrink: 0;
+  overflow: hidden;
 }
 
 .player-bar__meta {

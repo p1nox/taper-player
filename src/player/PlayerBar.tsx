@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { formatDuration } from "../browse/helpers";
+import { Cover } from "../ui/Cover";
 import { usePlayer } from "./PlayerContext";
 
 interface Props {
@@ -14,13 +15,11 @@ export function PlayerBar({ onOpenContext }: Props) {
   return (
     <footer className="player-bar">
       <div className="player-bar__track">
-        <div className="player-bar__cover" aria-hidden>
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.5">
-            <circle cx="12" cy="12" r="9" />
-            <circle cx="12" cy="12" r="2.5" />
-            <circle cx="12" cy="12" r="6" strokeDasharray="2 3" opacity="0.4" />
-          </svg>
-        </div>
+        <Cover
+          className="player-bar__cover"
+          showId={state.context?.showId ?? null}
+          placeholderSize={24}
+        />
         <div className="player-bar__meta">
           {hasTrack ? (
             <>

@@ -12,6 +12,7 @@ import {
   PlaybackContext,
   usePlayer,
 } from "../player/PlayerContext";
+import { Cover } from "../ui/Cover";
 
 interface Props {
   showId: string;
@@ -99,14 +100,11 @@ export function ShowView({ showId, onBack }: Props) {
   return (
     <div className="show-view">
       <header className="show-view__header">
-        <div className="show-view__cover" aria-hidden>
-          <svg viewBox="0 0 64 64" width="72" height="72">
-            <rect width="64" height="64" rx="4" fill="#1d1d1d" />
-            <circle cx="32" cy="32" r="22" fill="none" stroke="#2ecc71" strokeWidth="1.5" />
-            <circle cx="32" cy="32" r="5" fill="#2ecc71" />
-            <circle cx="32" cy="32" r="14" fill="none" stroke="#2ecc71" strokeWidth="0.8" opacity="0.5" strokeDasharray="2 3" />
-          </svg>
-        </div>
+        <Cover
+          className="show-view__cover"
+          showId={showId}
+          placeholderSize={96}
+        />
         <div className="show-view__header-text">
           <div className="show-view__kind">Show</div>
           <h1 className="show-view__title">{title}</h1>
