@@ -58,6 +58,9 @@ function TopBar() {
 
   return (
     <header className="sp-topbar">
+      <div className="sp-topbar__brand">
+        <img src="/logo.png" alt="Taper Player" className="sp-topbar__logo" />
+      </div>
       <div className="sp-topbar__nav">
         <button
           type="button"

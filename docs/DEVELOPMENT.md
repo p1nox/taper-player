@@ -156,7 +156,73 @@ transitions) is an obvious v0.2 follow-up.
 - **Clear the cached index** — `localStorage.removeItem("taper-player:index:v1")`
   in devtools, then reload.
 
-## 9. Release packaging
+## 9. Replacing the logo
+
+Two separate surfaces — do both if you want the new art everywhere.
+
+### In-app logo (topbar, top-left)
+
+1. Drop the image at `public/logo.png` (Vite serves `public/` at `/`).
+2. It's referenced as `<img src="/logo.png" />` inside
+   `.sp-topbar__brand` in `src/AppShell.tsx`. Sized via
+   `.sp-topbar__logo { height: 32px; width: auto; }` in
+   `src/ui/app.css`.
+3. Any `public/`-relative path works — no import, no rebuild step.
+   Replace the file to swap the art.
+
+### OS / installer icon
+
+The Tauri CLI generates every platform-specific size from a single
+source image via `yarn tauri icon <path>`. Output lands in
+`src-tauri/icons/` and is picked up by `tauri.conf.json`'s
+`bundle.icon` list, so no config edit is needed.
+
+**The source image must be exactly square.** If yours isn't, pad it to
+a square with transparent borders rather than stretching or cropping.
+Keep the padded file separate from `public/logo.png` so the in-app
+asset stays original. This repo uses `src-tauri/icons/source.png` as
+the padded square.
+
+Recipe (uses Pillow — `pip3 install --user --break-system-packages -i https://pypi.org/simple Pillow`
+if it's not already installed, since the default CodeArtifact index may
+reject unauthenticated pulls):
+
+```sh
+python3 <<'EOF'
+from PIL import Image
+src = Image.open("public/logo.png").convert("RGBA")
+size = max(src.size)
+canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+canvas.paste(src, ((size - src.width) // 2, (size - src.height) // 2), src)
+canvas.save("src-tauri/icons/source.png")
+EOF
+
+yarn tauri icon src-tauri/icons/source.png
+```
+
+`tauri icon` overwrites every file in `src-tauri/icons/` (macOS
+`icon.icns`, Windows `icon.ico`, Linux PNGs, Windows Store tiles, plus
+iOS/Android sets). All tracked in git, so `git checkout src-tauri/icons/`
+reverts cleanly. Ship with `yarn tauri build`.
+
+### Verifying the icon
+
+`yarn tauri dev` will **not** show the new icon in the macOS Dock or
+App Switcher — dev mode runs the raw debug binary, which has no `.app`
+wrapper and therefore no `Info.plist` pointing at `icon.icns`. You'll
+see a generic icon regardless of what's in `src-tauri/icons/`.
+
+To verify, produce a real bundle:
+
+```sh
+yarn tauri build
+open "src-tauri/target/release/bundle/macos/Taper Player.app"
+```
+
+The installer artifacts (`.dmg`, `.msi`, `.AppImage`) pick up the icon
+automatically — no extra step.
+
+## 10. Release packaging
 
 Not yet wired in v0.1. `yarn tauri build` produces unsigned artifacts; a
 future task is to sign macOS and Windows builds, wire up

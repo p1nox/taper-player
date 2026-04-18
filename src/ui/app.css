@@ -107,7 +107,7 @@ a {
 
 .sp-topbar {
   display: grid;
-  grid-template-columns: 140px 1fr 220px;
+  grid-template-columns: auto 140px 1fr 220px;
   align-items: center;
   gap: 12px;
   padding: 0 16px;
@@ -115,11 +115,23 @@ a {
   -webkit-app-region: drag;
 }
 
+.sp-topbar__brand {
+  display: flex;
+  align-items: center;
+  padding-left: 70px;
+  -webkit-app-region: no-drag;
+}
+
+.sp-topbar__logo {
+  display: block;
+  height: 32px;
+  width: auto;
+}
+
 .sp-topbar__nav {
   display: flex;
   gap: 6px;
   -webkit-app-region: no-drag;
-  padding-left: 70px;
 }
 
 .sp-topbar__nav-btn,

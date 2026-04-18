@@ -61,6 +61,16 @@ yarn tauri ios dev
 See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for prerequisites, scripts,
 and debugging tips.
 
+### Build and start App
+
+`yarn tauri dev` launches the raw debug binary, which isn't wrapped in a
+macOS `.app` bundle. For testing the real binary app run:
+
+```sh
+yarn tauri build
+open "src-tauri/target/release/bundle/macos/Taper Player.app"
+```
+
 ## Documentation
 
 | Doc | What's in it |
