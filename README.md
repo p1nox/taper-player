@@ -1,4 +1,4 @@
-# Taper Player
+# taper-player 🎸
 
 A fan-made, open-source desktop player for the
 [Aadam Jacobs Collection](https://archive.org/details/aadamjacobs) on the
@@ -22,6 +22,20 @@ from archive.org and is unaffiliated with the AJC project.
   a live paginated IA advanced-search fallback if the manifest isn't
   reachable. In-memory MiniSearch for fuzzy global search.
 - **MP3 VBR default, FLAC toggle** per show, selected on the show page.
+
+## Prerequisites
+
+- **Node.js 18+** and **Yarn classic (1.x)** — `yarn.lock` is committed.
+- **Rust stable (1.77+)** with `cargo` — Tauri's build driver. Install
+  via [rustup](https://www.rust-lang.org/tools/install).
+- **Platform build tools:**
+  - macOS: Xcode Command Line Tools (`xcode-select --install`).
+  - Linux: `libwebkit2gtk-4.1-dev`, `libssl-dev`, `libgtk-3-dev`,
+    `librsvg2-dev`, `libayatana-appindicator3-dev`.
+  - Windows: MS Visual Studio C++ build tools + WebView2.
+
+See Tauri's [prerequisites guide](https://tauri.app/start/prerequisites/)
+for the authoritative list.
 
 ## Run it
 
