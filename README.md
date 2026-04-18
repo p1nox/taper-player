@@ -27,7 +27,19 @@ from archive.org and is unaffiliated with the AJC project.
 
 ```sh
 yarn install
+yarn build
 yarn tauri dev
+
+# For Desktop development, run:
+yarn tauri dev
+
+# For Android development, run:
+yarn tauri android init
+yarn tauri android dev
+
+# For iOS development, run:
+yarn tauri ios init
+yarn tauri ios dev
 ```
 
 `yarn build` (= `tsc && vite build`) is a fast frontend-only smoke test.
