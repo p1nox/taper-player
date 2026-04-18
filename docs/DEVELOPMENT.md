@@ -159,6 +159,9 @@ transitions) is an obvious v0.2 follow-up.
 ## 9. Replacing the logo
 
 Two separate surfaces — do both if you want the new art everywhere.
+The OS-icon regeneration steps below are also packaged as a Claude Code
+skill at [.claude/skills/regenerate-logo/](../.claude/skills/regenerate-logo/SKILL.md) —
+inside Claude Code, "regenerate the logo" will run them for you.
 
 ### In-app logo (topbar, top-left)
 
