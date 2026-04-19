@@ -8,18 +8,21 @@ import { NavProvider, TabKey, useNav } from "./nav";
 import { PlayerBar } from "./player/PlayerBar";
 import { PlayerProvider } from "./player/PlayerContext";
 import { RefreshDialog } from "./RefreshDialog";
+import { ThemeProvider, THEMES, useTheme, type ThemeKey } from "./theme/ThemeContext";
 
 const AJC_URL = "https://archive.org/details/aadamjacobs";
 
 export function AppShell() {
   return (
-    <PlayerProvider>
-      <NavProvider>
-        <IndexProvider>
-          <Shell />
-        </IndexProvider>
-      </NavProvider>
-    </PlayerProvider>
+    <ThemeProvider>
+      <PlayerProvider>
+        <NavProvider>
+          <IndexProvider>
+            <Shell />
+          </IndexProvider>
+        </NavProvider>
+      </PlayerProvider>
+    </ThemeProvider>
   );
 }
 
@@ -155,6 +158,7 @@ function TopBar({ onOpenAbout }: { onOpenAbout: () => void }) {
             <line x1="10" y1="14" x2="21" y2="3" />
           </svg>
         </a>
+        <ThemeSwitcher />
         <TopBarMenu
           onOpenAbout={onOpenAbout}
           onRefresh={refresh}
@@ -162,6 +166,79 @@ function TopBar({ onOpenAbout }: { onOpenAbout: () => void }) {
         />
       </div>
     </header>
+  );
+}
+
+function ThemeSwitcher() {
+  const { theme, setTheme } = useTheme();
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDocClick = (e: MouseEvent) => {
+      if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onDocClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDocClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const pick = (next: ThemeKey) => {
+    setTheme(next);
+    setOpen(false);
+  };
+
+  return (
+    <div className="sp-topbar__menu" ref={wrapRef}>
+      <button
+        type="button"
+        className="sp-topbar__menu-btn"
+        aria-label="Switch theme"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <circle cx="12" cy="12" r="9" />
+          <circle cx="7.5" cy="10.5" r="1.2" fill="currentColor" stroke="none" />
+          <circle cx="12" cy="7.5" r="1.2" fill="currentColor" stroke="none" />
+          <circle cx="16.5" cy="10.5" r="1.2" fill="currentColor" stroke="none" />
+          <path d="M12 21a2.5 2.5 0 002.5-2.5c0-1.2-1-1.8-1-2.8 0-.8.7-1.2 1.5-1.2H16a3 3 0 003-3" />
+        </svg>
+      </button>
+      {open && (
+        <div className="sp-topbar__menu-pop" role="menu">
+          {THEMES.map((opt) => (
+            <button
+              key={opt.key}
+              type="button"
+              role="menuitemradio"
+              aria-checked={theme === opt.key}
+              className={`sp-topbar__menu-item ${theme === opt.key ? "sp-topbar__menu-item--active" : ""}`}
+              onClick={() => pick(opt.key)}
+            >
+              <span className={`sp-theme-swatch sp-theme-swatch--${opt.key}`} aria-hidden />
+              <span className="sp-topbar__menu-label">
+                <span>{opt.label}</span>
+                <span className="sp-topbar__menu-hint">{opt.hint}</span>
+              </span>
+              {theme === opt.key && (
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              )}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 

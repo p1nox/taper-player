@@ -43,8 +43,12 @@ No test runner and no ESLint config in v0.1. Correctness is enforced by
   treated as optional.
 - **The Rust side stays thin.** No audio pipeline, no cache, no DB, no
   file writes beyond Tauri default logs. Persistence is `localStorage`.
-- **Dark theme only** in v0.1. No light-mode branch.
-- Don't import from `webamp` — it's a leftover dep slated for removal.
+- **Themes are pure CSS.** New themes extend
+  [src/ui/app.css](src/ui/app.css) with a `:root[data-theme="X"]` token
+  override block and optional component selector tweaks. Theme state is
+  owned by `ThemeProvider` in [src/theme/ThemeContext.tsx](src/theme/ThemeContext.tsx)
+  and persisted in `localStorage`. Ships with `dark` (default), `light`,
+  `vintage-1` (Winamp-style), and `vintage-2` (Windows Media Player-style).
 
 ## Where to read more
 

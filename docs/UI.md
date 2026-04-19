@@ -1,9 +1,10 @@
 # UI
 
-The entire frontend is one dark-themed, Spotify-inspired layout. All styles
-live in a single [`src/ui/app.css`](../src/ui/app.css); there is no CSS-in-JS,
-no Tailwind, no utility classes. Classnames are plain kebab-case with a
-`sp-` or `player-bar__` / `show-view__` prefix where it helps.
+The entire frontend is one Spotify-inspired layout with swappable themes.
+All styles live in a single [`src/ui/app.css`](../src/ui/app.css); there
+is no CSS-in-JS, no Tailwind, no utility classes. Classnames are plain
+kebab-case with a `sp-` or `player-bar__` / `show-view__` prefix where it
+helps.
 
 ## 1. Design tokens
 
@@ -190,8 +191,16 @@ right edge.
 
 ## 8. Conventions
 
-- **Dark-mode only.** No light theme. Everything assumes the `:root`
-  tokens above.
+- **Themes are pure CSS.** The app ships with three themes: `dark`
+  (default, Spotify-style), `light`, `vintage-1` (classic Winamp-style
+  skin), and `vintage-2` (Windows Media Player-style).
+  `ThemeProvider` in [../src/theme/ThemeContext.tsx](../src/theme/ThemeContext.tsx)
+  sets `data-theme` on `<html>` and persists the choice in
+  `localStorage`. Non-default themes override tokens under
+  `:root[data-theme="X"]` plus a few component selectors where the
+  original CSS used hardcoded colors or gradients. The switcher button
+  lives in the TopBar right cluster, immediately left of the options
+  menu.
 - **No CSS resets from packages.** The top of `app.css` does all the
   resetting we need (border-box, no body margin, overflow hidden on the
   body to keep the webview from scrolling).

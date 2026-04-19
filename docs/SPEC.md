@@ -340,10 +340,9 @@ degrade gracefully to "we can browse cached data but can't load new
 shows" rather than crash. If a field disappears entirely, the index
 rebuild will still succeed; only the display surface thins out.
 
-**No Webamp dependency.** The original Winamp aesthetic is gone; the
-`webamp` package is still listed in `package.json` but unused and can be
-removed in v0.2 cleanup. No risk of upstream drift since we don't import
-it.
+**No Webamp dependency.** The original Winamp aesthetic is offered as a
+pure-CSS skin via the theme switcher (see §UI). The `webamp` package has
+been removed from `package.json` since nothing imported it.
 
 **CSP is disabled.** `security.csp: null` in `tauri.conf.json` is fine for
 v0.1 since `<audio>` needs unrestricted access to `archive.org/download/*`.
