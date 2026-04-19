@@ -1065,6 +1065,7 @@ a {
   padding: 8px 10px;
   color: var(--fg-dim);
   vertical-align: middle;
+  cursor: default;
 }
 
 .sp-tracklist__row:hover > td {
@@ -1182,6 +1183,7 @@ a {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  cursor: default;
 }
 
 .player-bar__title--link {
@@ -1328,6 +1330,7 @@ a {
   min-width: 40px;
   font-variant-numeric: tabular-nums;
   text-align: center;
+  cursor: default;
 }
 
 .player-bar__track-rail {

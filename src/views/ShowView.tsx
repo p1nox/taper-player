@@ -82,11 +82,6 @@ export function ShowView({ showId, onBack }: Props) {
     engine.playShow(context, toEngineTracks(detail, format));
   };
 
-  const queueAll = () => {
-    if (!detail || !context) return;
-    engine.queueShow(context, toEngineTracks(detail, format));
-  };
-
   const playTrack = (i: number) => {
     if (!detail || !context) return;
     engine.playTrackInShow(context, toEngineTracks(detail, format), i);
@@ -151,14 +146,6 @@ export function ShowView({ showId, onBack }: Props) {
               <path d="M7 4l13 8-13 8V4z" fill="#000" />
             </svg>
           )}
-        </button>
-        <button
-          type="button"
-          className="sp-btn"
-          onClick={queueAll}
-          disabled={!detail || tracks.length === 0}
-        >
-          Add to queue
         </button>
         <div className="show-view__format">
           <label>Format</label>
