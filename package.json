@@ -15,8 +15,7 @@
     "marked": "^18.0.2",
     "minisearch": "^7.2.0",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0",
-    "webamp": "^2.2.0"
+    "react-dom": "^19.1.0"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2",
