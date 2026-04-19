@@ -17,7 +17,7 @@ export type ThemeOption = {
 };
 
 export const THEMES: readonly ThemeOption[] = [
-  { key: "dark", label: "Dark", hint: "Spotify-style" },
+  { key: "dark", label: "Dark", hint: "Nighttime" },
   { key: "light", label: "Light", hint: "Daytime" },
   { key: "vintage-1", label: "Vintage I", hint: "Classic skin" },
   { key: "vintage-2", label: "Vintage II", hint: "Media Player era" },
