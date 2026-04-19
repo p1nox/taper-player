@@ -31,11 +31,13 @@ so without running any server infrastructure. The project is a fan tribute,
 not an official part of the AJC project, and must remain a polite consumer
 of Internet Archive bandwidth.
 
-Explicit non-goals for v0.1: offline download/caching, custom skins, last.fm
+Explicit non-goals for v0.1: offline download/caching, last.fm
 scrobbling, mobile apps, any write operations against archive.org, any
 authentication, indexing of collections other than `aadamjacobs`, gapless
 playback, and equalizer/visualizer surfaces. These are tracked in §10 and
-are fair game for future versions.
+are fair game for future versions. (Pure-CSS themes — originally listed
+here as a non-goal — were added during v0.1; see §UI and the theme
+catalog in [UI.md §9](UI.md).)
 
 ## 2. Key decisions (locked)
 
@@ -321,8 +323,10 @@ additions:
 - Ship `taper-player-index` and consume the prebuilt `search.index.json`
   via `MiniSearch.loadJSON()`.
 
-**v0.3:** optional "taper" skin / alternate theme (now purely a CSS
-exercise — the app has no Winamp coupling). Explicit light theme.
+**v0.3:** additional theme variants beyond the four shipped in v0.1
+(Dark, Light, Vintage I, Vintage II) — e.g. a "taper" skin, or
+accessibility-tuned high-contrast variants. Theme plumbing is already in
+place, so this is pure CSS.
 
 **v0.4+:** offline download of individual shows with user-managed storage,
 last.fm scrobbling, code-signed installers with auto-update, a companion
@@ -382,7 +386,9 @@ build-out:
    inside a modern shell felt like a mash-up rather than a cohesive app.
 2. **No Winamp at all** — landed. Custom Spotify-style UI with a bespoke
    HTML5 audio engine. The player surface is now a 88 px bottom bar with
-   inline SVG icons. "Winamp aesthetic" is deferred to a future theme.
+   inline SVG icons. The Winamp aesthetic later came back as the pure-CSS
+   Vintage I theme, joined by Vintage II (Windows Media Player era);
+   both ship in v0.1 alongside Dark and Light.
 
 The locked decisions in §2 reflect the final v0.1 choices, not the
 original draft. The product scope (library + search + show detail + MP3

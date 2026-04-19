@@ -19,12 +19,19 @@ version for anyone touching code under `src/`.
   `index.ts` (loadIndex), `IndexContext.tsx`.
 - [player/](player/) → `engine.ts`, `PlayerContext.tsx`, `PlayerBar.tsx`,
   `playShow.ts`.
-- [ui/app.css](ui/app.css) → every style token and selector in the app.
+- [theme/ThemeContext.tsx](theme/ThemeContext.tsx) → `ThemeProvider`,
+  `useTheme`, the `THEMES` catalog. Persists to `localStorage` and sets
+  `data-theme` on `<html>`.
+- [ui/app.css](ui/app.css) → every style token and selector in the app,
+  including per-theme `:root[data-theme="X"]` override blocks.
 
 ## Conventions
 
 - **Provider order is load-bearing:**
   `PlayerProvider → NavProvider → IndexProvider → Shell`. Don't reorder.
+  `ThemeProvider` wraps outside that trio — it's decoupled (touches only
+  `<html>`) and its position can vary, but keep it outermost for
+  consistency.
 - **State mutations are method calls**, not dispatched actions.
   `engine.next()`, `nav.goToShow(id)`, `nav.setSearchQuery(q)`.
 - **IPC is funneled through [data/ia.ts](data/ia.ts).** Components never
@@ -63,6 +70,9 @@ lands. See [../docs/DATA.md](../docs/DATA.md).
 
 - Everything in [ui/app.css](ui/app.css). Tokens on `:root` (bg-*, fg-*,
   accent, radius-*, sans, shadow-lg).
+- Non-default themes override tokens under `:root[data-theme="X"]`
+  blocks at the end of `app.css`, plus scoped component overrides under
+  `[data-theme="X"] …` where hardcoded colors/gradients exist.
 - Classnames are kebab-case with `sp-` / `player-bar__` / `show-view__`
   prefixes as appropriate.
 - `-webkit-app-region: drag` on the TopBar; interactive children opt

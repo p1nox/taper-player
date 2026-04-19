@@ -15,11 +15,13 @@ Companion docs:
 ## 1. Top-level shape
 
 A single Tauri window (`main`, 1280×820, min 1024×640) hosts a React 19 +
-TypeScript SPA styled to feel Spotify-like on a dark theme. The Rust side
-is intentionally thin: it exists to proxy archive.org so the app can hold a
-project-identifying User-Agent, enforce polite rate limits, and retry
-transient failures. Audio playback is done in the webview with the HTML5
-`<audio>` element — no Rust audio pipeline, no Webamp, no native player.
+TypeScript SPA styled to feel Spotify-like, with a switchable theme
+system (Dark default, plus Light, Vintage I, Vintage II — see
+[UI.md §9](UI.md)). The Rust side is intentionally thin: it exists to
+proxy archive.org so the app can hold a project-identifying User-Agent,
+enforce polite rate limits, and retry transient failures. Audio playback
+is done in the webview with the HTML5 `<audio>` element — no Rust audio
+pipeline, no native player.
 
 ```
 ┌────────────────────────────── Tauri window ──────────────────────────────┐
@@ -74,8 +76,10 @@ taper-player/
 │   │   ├── PlayerContext.tsx     # Binds engine to React via useSyncExternalStore
 │   │   ├── PlayerBar.tsx         # Bottom bar: transport + scrubber + volume
 │   │   └── playShow.ts           # playShowFromIndex(): fetch metadata → build queue
+│   ├── theme/
+│   │   └── ThemeContext.tsx      # ThemeProvider: data-theme on <html>, localStorage
 │   └── ui/
-│       └── app.css               # Spotify-ish design tokens + all component styles
+│       └── app.css               # Design tokens + all component styles + theme overrides
 ├── src-tauri/
 │   ├── src/
 │   │   ├── main.rs               # Entry point → lib::run()
@@ -91,15 +95,22 @@ taper-player/
 
 ## 3. Runtime composition
 
-All three cross-cutting concerns are mounted once as providers wrapping the
-shell. `AppShell.tsx` nests them in the order
-`PlayerProvider → NavProvider → IndexProvider → Shell`. That order matters:
+Cross-cutting concerns are mounted once as providers wrapping the shell.
+`AppShell.tsx` nests them as
+`ThemeProvider → PlayerProvider → NavProvider → IndexProvider → Shell`.
+The inner three are load-bearing in that exact order; `ThemeProvider`
+wraps on the outside because it only touches `<html>` and has no
+dependency on the others.
 
-- **`PlayerProvider`** is outermost because it owns a singleton `AudioEngine`
-  that must survive every re-render of the UI. The engine is created once
-  in a `useRef` and subscribed to through `useSyncExternalStore` so every
-  consumer re-renders only when engine state actually changes (and only on
-  shallow-equal state diffs — see [PLAYER.md](PLAYER.md)).
+- **`ThemeProvider`** reads `taper-player:theme` from `localStorage` on
+  mount and sets `data-theme` on `document.documentElement`. Exposes
+  `{ theme, setTheme }` via `useTheme()`. See [UI.md §9](UI.md).
+- **`PlayerProvider`** is outermost of the load-bearing trio because it
+  owns a singleton `AudioEngine` that must survive every re-render of
+  the UI. The engine is created once in a `useRef` and subscribed to
+  through `useSyncExternalStore` so every consumer re-renders only when
+  engine state actually changes (and only on shallow-equal state diffs —
+  see [PLAYER.md](PLAYER.md)).
 - **`NavProvider`** holds the router (tab/show route, back/forward stack,
   search query string). The search input in the top bar writes directly into
   `nav.setSearchQuery` and navigates to the search tab on first keystroke.

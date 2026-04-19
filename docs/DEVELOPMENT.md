@@ -117,7 +117,9 @@ Strict mode is on. React 19 uses the new JSX transform, so
 ## 6. Code layout conventions
 
 - **One provider per concern**, composed in `AppShell.tsx`
-  (`PlayerProvider → NavProvider → IndexProvider → Shell`).
+  (`ThemeProvider → PlayerProvider → NavProvider → IndexProvider → Shell`).
+  The inner three are load-bearing in that order; `ThemeProvider` is
+  decoupled and wraps outermost.
 - **State mutations go through the provider's API**, not through
   dispatched actions. Engine mutations are method calls on `engine`;
   nav mutations are method calls on `useNav()`.

@@ -8,7 +8,9 @@ helps.
 
 ## 1. Design tokens
 
-Declared once on `:root` at the top of `app.css`:
+Declared once on `:root` at the top of `app.css`. These are the Dark
+(default) values; other themes override this same set inside
+`:root[data-theme="X"]` blocks further down the file (see §9).
 
 ```css
 --bg-900: #000000;  --bg-800: #0b0b0b;  --bg-700: #121212;
@@ -37,15 +39,17 @@ Declared once on `:root` at the top of `app.css`:
 Everything in the stylesheet references these variables. If you're
 reskinning, start and end here.
 
-Body defaults: dark background, 14 px base, `user-select: none` (with
-`text`-select re-enabled on `input`/`textarea`), antialiased.
+Body defaults: theme-driven background (Dark by default), 14 px base,
+`user-select: none` (with `text`-select re-enabled on `input`/`textarea`),
+antialiased.
 
 ## 2. App grid
 
 `AppShell.tsx` builds a two-level grid.
 
-**Outer** (`.sp-app`): `grid-template-rows: 56px 1fr 88px` — top bar,
-body, player bar.
+**Outer** (`.sp-app`): `grid-template-rows: 56px 1fr 88px` with a
+`row-gap: 3px` — top bar, body, player bar, each separated by a thin
+seam that paints through as the app background color.
 
 **Body** (`.sp-app__body`): `grid-template-columns: 260px 1fr` — sidebar
 on the left, rounded-corner content card on the right.
@@ -80,9 +84,17 @@ Three sections on a single row:
   keystroke (via `goToTab("search")`) and writes to `searchQuery`. A small
   `×` clear button appears when the field is non-empty and refocuses the
   input.
-- **Right** — a `↗`-marked link to the archive.org collection page. Opens
-  in the default browser via `target="_blank"` (Tauri's webview respects
-  that with the opener plugin configured).
+- **Right** — three clusters, left to right:
+  - A small (~10 px) `↗`-marked link to the archive.org collection page.
+    It's deliberately tiny and `white-space: nowrap` so it always renders
+    on one line next to the switcher + menu buttons. Opens in the default
+    browser via the opener plugin.
+  - **Theme switcher** (`ThemeSwitcher`) — circular icon button that
+    opens a popover listing the four themes with a swatch + label + hint.
+    Wired to `useTheme()`; selecting a theme writes to `localStorage` and
+    flips `data-theme` on `<html>`.
+  - **Options menu** (`TopBarMenu`) — the existing kebab trigger that
+    opens Refresh collection / About.
 
 The entire topbar declares `-webkit-app-region: drag` so the user can drag
 the window by empty areas. Interactive elements declare
@@ -191,16 +203,8 @@ right edge.
 
 ## 8. Conventions
 
-- **Themes are pure CSS.** The app ships with three themes: `dark`
-  (default, Spotify-style), `light`, `vintage-1` (classic Winamp-style
-  skin), and `vintage-2` (Windows Media Player-style).
-  `ThemeProvider` in [../src/theme/ThemeContext.tsx](../src/theme/ThemeContext.tsx)
-  sets `data-theme` on `<html>` and persists the choice in
-  `localStorage`. Non-default themes override tokens under
-  `:root[data-theme="X"]` plus a few component selectors where the
-  original CSS used hardcoded colors or gradients. The switcher button
-  lives in the TopBar right cluster, immediately left of the options
-  menu.
+- **Themes are pure CSS.** See §9 for the catalog and the override
+  strategy.
 - **No CSS resets from packages.** The top of `app.css` does all the
   resetting we need (border-box, no body margin, overflow hidden on the
   body to keep the webview from scrolling).
@@ -211,3 +215,34 @@ right edge.
   CSS-only; React components consume them by string classname. This keeps
   the dependency footprint tight and avoids learning-curve overhead for
   contributors.
+
+## 9. Themes
+
+The app ships with four themes, all pure CSS. `ThemeProvider` in
+[../src/theme/ThemeContext.tsx](../src/theme/ThemeContext.tsx) owns the
+current selection, applies it via `data-theme` on `<html>`, and persists
+the choice to `localStorage` under `taper-player:theme`.
+
+| Key | Label | Vibe |
+|-----|-------|------|
+| `dark` (default) | Dark | Spotify-style black canvas, green CTA. |
+| `light` | Light | Off-white surfaces, slightly darker green CTA. |
+| `vintage-1` | Vintage I | Classic Winamp skin — navy panels with silver chrome buttons, zero-radius black borders, yellow double-line title-bar dividers, lime-green Arial labels, classic `#0000c8` selection bar, black LCD readouts for the search box and time. |
+| `vintage-2` | Vintage II | Windows Media Player era — XP Luna-style blue gradients, glossy two-stop chrome buttons, amber Play button, cyan scrubber, Segoe/Tahoma font stack. |
+
+### Authoring a new theme
+
+1. Pick a `key` (kebab-case) and add it to `ThemeKey` + `THEMES` in
+   `ThemeContext.tsx`. Add a matching swatch class
+   `.sp-theme-swatch--<key>` to `app.css`.
+2. Add a `:root[data-theme="<key>"] { … }` block that overrides whichever
+   of the `--bg-*`, `--fg-*`, `--accent*`, `--border*`, `--radius-*`,
+   `--sans`, and `--shadow-lg` tokens you need.
+3. If any component CSS uses hardcoded colors or gradients the token
+   overrides can't reach (e.g. `.sp-app__content`, `.show-view__header`,
+   `.sp-year-card`, the scrubber rail), add scoped selector overrides
+   under `[data-theme="<key>"] …`.
+4. No JS or classname plumbing is required on individual components —
+   everything hangs off the `data-theme` attribute on `<html>`.
+
+The switcher button itself lives in the TopBar right cluster (see §3).
