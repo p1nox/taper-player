@@ -21,7 +21,7 @@ async fn ia_metadata(state: State<IaClient>, identifier: String) -> Result<Value
 Shared infrastructure in [`IaClient`](../src-tauri/src/ia.rs):
 
 - **Single `reqwest::Client`** built once with
-  `User-Agent: TaperPlayer/0.1 (+https://github.com/raulpino/taper-player)`
+  `User-Agent: TaperPlayer/0.1 (+https://github.com/mnemonica-ai/taper-player)`
   and a 30s timeout. rustls-tls avoids an OpenSSL build dependency.
 - **Concurrency cap** via `tokio::sync::Semaphore::new(4)`. No more than
   four requests to archive.org are in flight at once, regardless of how
@@ -128,7 +128,7 @@ tries three sources in order:
    immediately and a silent background revalidation kicks off against
    GitHub.
 2. **GitHub raw** at
-   `https://raw.githubusercontent.com/raulpino/taper-player-index/main/data`,
+   `https://raw.githubusercontent.com/mnemonica-ai/taper-player-data/main/data`,
    fetching `meta.json` and `shows.min.json` in sequence. On success the
    result is written to localStorage.
 3. **Live IA** via `iaSearch("collection:aadamjacobs", page)`, paginated

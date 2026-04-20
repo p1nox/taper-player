@@ -119,7 +119,7 @@ taper-player-index/
 ```
 
 The app fetches from
-`https://raw.githubusercontent.com/raulpino/taper-player-index/main/data/`
+`https://raw.githubusercontent.com/mnemonica-ai/taper-player-data/main/data/`
 directly — no CDN, no Pages. Single-digit-MB files pulled once per session
 don't warrant more infrastructure.
 
@@ -218,7 +218,7 @@ async fn ia_metadata(identifier: String) -> Result<serde_json::Value, String>;
 async fn ia_search(query: String, page: u32) -> Result<serde_json::Value, String>;
 ```
 
-`User-Agent: TaperPlayer/0.1 (+https://github.com/raulpino/taper-player)`.
+`User-Agent: TaperPlayer/0.1 (+https://github.com/mnemonica-ai/taper-player)`.
 30-second HTTP timeout. Identifier validation rejects empty strings and
 anything containing `/`.
 

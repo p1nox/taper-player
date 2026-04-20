@@ -19,5 +19,5 @@ streams public recordings directly from archive.org.
 
 ## Links
 
-- [Source code on GitHub](https://github.com/raulpino/taper-player)
+- [Source code on GitHub](https://github.com/mnemonica-ai/taper-player)
 - [Collection on archive.org](https://archive.org/details/aadamjacobs)

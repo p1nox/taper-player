@@ -3,7 +3,7 @@ import { iaSearch, normalizeSearchDoc } from "./ia";
 import type { IndexMeta, Show } from "./types";
 
 const INDEX_BASE =
-  "https://raw.githubusercontent.com/raulpino/taper-player-index/main/data";
+  "https://raw.githubusercontent.com/mnemonica-ai/taper-player-data/main/data";
 const LS_KEY = "taper-player:index:v1";
 
 export interface LoadedIndex {

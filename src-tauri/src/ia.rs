@@ -7,7 +7,7 @@ use tokio::sync::{Mutex, Semaphore};
 use tokio::time::sleep;
 
 const USER_AGENT: &str =
-    "TaperPlayer/0.1 (+https://github.com/raulpino/taper-player)";
+    "TaperPlayer/0.1 (+https://github.com/mnemonica-ai/taper-player)";
 const MAX_CONCURRENCY: usize = 4;
 const MIN_GAP_MS: u64 = 200;
 const BACKOFFS_MS: &[u64] = &[250, 1000, 4000];
