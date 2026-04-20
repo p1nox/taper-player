@@ -1114,6 +1114,115 @@ a {
   white-space: nowrap;
 }
 
+.sp-tracklist__heart-col {
+  width: 40px;
+  text-align: center;
+}
+
+/* ================================================================
+   Heart button + likes view
+   ================================================================ */
+
+.sp-heart {
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  color: var(--fg-dim);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  transition: color 120ms, transform 80ms;
+  flex-shrink: 0;
+}
+
+.sp-heart:hover {
+  color: var(--fg);
+}
+
+.sp-heart:active {
+  transform: scale(0.92);
+}
+
+.sp-heart--on {
+  color: var(--accent);
+}
+
+.sp-heart--on:hover {
+  color: var(--accent-hover);
+}
+
+.sp-show-row__heart {
+  opacity: 0;
+  margin-left: auto;
+}
+
+.sp-show-row:hover .sp-show-row__heart,
+.sp-show-row__heart.sp-heart--on {
+  opacity: 1;
+}
+
+.show-view__heart {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+
+.sp-likes__tabs {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.sp-liked-songs {
+  min-height: 0;
+}
+
+.sp-liked-songs__creator {
+  font-size: 12px;
+  color: var(--fg-dim);
+}
+
+.sp-liked-songs__show {
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  color: var(--fg-dim);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: left;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.sp-liked-songs__show:hover {
+  color: var(--fg);
+  text-decoration: underline;
+}
+
+.sp-liked-songs__show span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 260px;
+}
+
+.sp-liked-songs__date {
+  font-size: 12px;
+  color: var(--fg-muted);
+}
+
+.sp-liked-songs__heart-col {
+  width: 40px;
+  text-align: center;
+}
+
 /* ================================================================
    Player bar
    ================================================================ */

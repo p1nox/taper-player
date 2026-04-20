@@ -7,6 +7,8 @@ import type {
   ShowDetail,
   TrackFile,
 } from "../data/types";
+import { HeartButton } from "../likes/HeartButton";
+import { useLikes } from "../likes/LikesContext";
 import {
   EngineTrack,
   PlaybackContext,
@@ -37,6 +39,7 @@ function toEngineTracks(
 export function ShowView({ showId, onBack }: Props) {
   const { index } = useIndex();
   const { state, engine } = usePlayer();
+  const { isShowLiked, toggleShow, isTrackLiked, toggleTrack } = useLikes();
   const [detail, setDetail] = useState<ShowDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [format, setFormat] = useState<PreferredFormat>("mp3");
@@ -147,6 +150,13 @@ export function ShowView({ showId, onBack }: Props) {
             </svg>
           )}
         </button>
+        <HeartButton
+          liked={isShowLiked(showId)}
+          size="md"
+          label={title}
+          className="show-view__heart"
+          onToggle={() => toggleShow(showId)}
+        />
         <div className="show-view__format">
           <label>Format</label>
           <button
@@ -191,11 +201,13 @@ export function ShowView({ showId, onBack }: Props) {
                   <th className="sp-tracklist__num">#</th>
                   <th>Title</th>
                   <th className="sp-tracklist__duration">Duration</th>
+                  <th className="sp-tracklist__heart-col" aria-label="Liked" />
                 </tr>
               </thead>
               <tbody>
                 {tracks.map((t, i) => {
                   const active = i === currentTrackIndex;
+                  const liked = isTrackLiked(showId, t.name);
                   return (
                     <tr
                       key={t.name}
@@ -222,6 +234,27 @@ export function ShowView({ showId, onBack }: Props) {
                       </td>
                       <td className="sp-tracklist__duration">
                         {formatDuration(t.lengthSec)}
+                      </td>
+                      <td className="sp-tracklist__heart-col">
+                        <HeartButton
+                          liked={liked}
+                          size="sm"
+                          label={t.title}
+                          onToggle={() =>
+                            toggleTrack({
+                              showId,
+                              showTitle: title,
+                              creator,
+                              date,
+                              name: t.name,
+                              title: t.title,
+                              trackNumber: t.trackNumber,
+                              format: t.format === "flac" ? "flac" : "mp3",
+                              url: t.url,
+                              lengthSec: t.lengthSec,
+                            })
+                          }
+                        />
                       </td>
                     </tr>
                   );

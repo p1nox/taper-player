@@ -1,4 +1,6 @@
 import type { Show } from "../data/types";
+import { HeartButton } from "../likes/HeartButton";
+import { useLikes } from "../likes/LikesContext";
 import { showRowLabel } from "./helpers";
 
 interface Props {
@@ -10,6 +12,8 @@ interface Props {
 }
 
 export function ShowList({ shows, onOpen, onPlay, activeShowId, emptyLabel }: Props) {
+  const { isShowLiked, toggleShow } = useLikes();
+
   if (shows.length === 0) {
     return <div className="sp-empty">{emptyLabel ?? "No shows"}</div>;
   }
@@ -18,6 +22,7 @@ export function ShowList({ shows, onOpen, onPlay, activeShowId, emptyLabel }: Pr
       {shows.map((s) => {
         const { primary, secondary } = showRowLabel(s);
         const active = s.id === activeShowId;
+        const liked = isShowLiked(s.id);
         return (
           <button
             key={s.id}
@@ -43,6 +48,13 @@ export function ShowList({ shows, onOpen, onPlay, activeShowId, emptyLabel }: Pr
               <div className="sp-show-row__primary">{primary}</div>
               <div className="sp-show-row__secondary">{secondary}</div>
             </div>
+            <HeartButton
+              liked={liked}
+              size="sm"
+              label={primary}
+              className="sp-show-row__heart"
+              onToggle={() => toggleShow(s.id)}
+            />
           </button>
         );
       })}

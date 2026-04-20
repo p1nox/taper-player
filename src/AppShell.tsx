@@ -3,6 +3,7 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import "./ui/app.css";
 import { AboutDialog } from "./AboutDialog";
 import { IndexProvider, useIndex } from "./data/IndexContext";
+import { LikesProvider } from "./likes/LikesContext";
 import { MainContent } from "./MainContent";
 import { NavProvider, TabKey, useNav } from "./nav";
 import { PlayerBar } from "./player/PlayerBar";
@@ -15,13 +16,15 @@ const AJC_URL = "https://archive.org/details/aadamjacobs";
 export function AppShell() {
   return (
     <ThemeProvider>
-      <PlayerProvider>
-        <NavProvider>
-          <IndexProvider>
-            <Shell />
-          </IndexProvider>
-        </NavProvider>
-      </PlayerProvider>
+      <LikesProvider>
+        <PlayerProvider>
+          <NavProvider>
+            <IndexProvider>
+              <Shell />
+            </IndexProvider>
+          </NavProvider>
+        </PlayerProvider>
+      </LikesProvider>
     </ThemeProvider>
   );
 }
@@ -341,6 +344,16 @@ function Sidebar() {
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="11" cy="11" r="7" />
           <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+      ),
+    },
+    {
+      key: "likes",
+      label: "Likes",
+      hint: "Favorites",
+      icon: (
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 21s-7.5-4.5-9.5-9.5C1 7.5 4 4 7.5 4c1.9 0 3.5 1.1 4.5 2.6C13 5.1 14.6 4 16.5 4 20 4 23 7.5 21.5 11.5 19.5 16.5 12 21 12 21z" />
         </svg>
       ),
     },
