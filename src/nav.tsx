@@ -7,7 +7,7 @@ import {
   useState,
 } from "react";
 
-export type TabKey = "search" | "likes" | "artists" | "years" | "venues";
+export type TabKey = "search" | "likes" | "recent" | "artists" | "years" | "venues";
 
 export type Route =
   | { kind: "tab"; tab: TabKey; query?: string }

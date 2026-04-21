@@ -1,4 +1,5 @@
 import { ArtistsView } from "./browse/ArtistsView";
+import { HistoryView } from "./browse/HistoryView";
 import { LikesView } from "./browse/LikesView";
 import { SearchView } from "./browse/SearchView";
 import { VenuesView } from "./browse/VenuesView";
@@ -50,6 +51,8 @@ export function MainContent() {
       return <SearchView />;
     case "likes":
       return <LikesView />;
+    case "recent":
+      return <HistoryView />;
     case "artists":
       return <ArtistsView />;
     case "years":
