@@ -1,6 +1,6 @@
 # UI
 
-The entire frontend is one Spotify-inspired layout with swappable themes.
+The entire frontend is one layout with swappable themes.
 All styles live in a single [`src/ui/app.css`](../src/ui/app.css); there
 is no CSS-in-JS, no Tailwind, no utility classes. Classnames are plain
 kebab-case with a `sp-` or `player-bar__` / `show-view__` prefix where it
@@ -21,7 +21,7 @@ Declared once on `:root` at the top of `app.css`. These are the Dark
 --fg-dim: #a7a7a7;
 --fg-muted: #6a6a6a;
 
---accent: #1ed760;       /* Spotify-green CTA */
+--accent: #1ed760;       /* green CTA */
 --accent-hover: #1fdf64;
 --accent-dim: #198a45;
 
@@ -67,8 +67,8 @@ on the left, rounded-corner content card on the right.
 ```
 
 The content card has a subtle gradient backdrop and is inset from the
-sidebar via `margin` / `border-radius`, matching the Spotify "floating
-panel" feel. Custom webkit scrollbars are styled in `app.css` so the whole
+sidebar via `margin` / `border-radius`, giving it a "floating panel"
+feel. Custom webkit scrollbars are styled in `app.css` so the whole
 app stays on-theme.
 
 ## 3. TopBar (`AppShell.tsx → TopBar`)
@@ -225,7 +225,7 @@ the choice to `localStorage` under `taper-player:theme`.
 
 | Key | Label | Vibe |
 |-----|-------|------|
-| `dark` (default) | Dark | Spotify-style black canvas, green CTA. |
+| `dark` (default) | Dark | Black canvas, green CTA. |
 | `light` | Light | Off-white surfaces, slightly darker green CTA. |
 | `vintage-1` | Vintage I | Classic Winamp skin — navy panels with silver chrome buttons, zero-radius black borders, yellow double-line title-bar dividers, lime-green Arial labels, classic `#0000c8` selection bar, black LCD readouts for the search box and time. |
 | `vintage-2` | Vintage II | Windows Media Player era — XP Luna-style blue gradients, glossy two-stop chrome buttons, amber Play button, cyan scrubber, Segoe/Tahoma font stack. |

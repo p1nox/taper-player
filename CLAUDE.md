@@ -1,7 +1,7 @@
 # Taper Player — Claude Code brief
 
 Fan-made desktop player for the [Aadam Jacobs Collection](https://archive.org/details/aadamjacobs)
-on archive.org. **Tauri 2 + React 19 + TypeScript**, Spotify-style UI, HTML5
+on archive.org. **Tauri 2 + React 19 + TypeScript**, multi-theme UI, HTML5
 `<audio>` engine. This is a fan tribute, unaffiliated with AJC.
 
 ## Commands

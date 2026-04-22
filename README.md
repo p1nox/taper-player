@@ -4,21 +4,11 @@
 
 <h1 align="center">taper-player 🎸</h1>
 
-<p align="center">
-  A fan-made, open-source desktop player for the
-  <a href="https://archive.org/details/aadamjacobs">Aadam Jacobs Collection</a>
-  on the Internet Archive.
-  <br />
-  Tauri 2 + React 19 + TypeScript, Spotify-style UI, HTML5 Audio engine.
-</p>
-
----
-
 # taper-player 🎸
 
 A fan-made, open-source desktop player for the
 [Aadam Jacobs Collection](https://archive.org/details/aadamjacobs) on the
-Internet Archive. Tauri 2 + React 19 + TypeScript with a Spotify-style UI
+Internet Archive. Tauri 2 + React 19 + TypeScript with a multi-theme UI
 and an HTML5 Audio engine.
 
 This is a fan tribute, not an official project. It streams public recordings

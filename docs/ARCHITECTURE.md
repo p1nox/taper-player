@@ -15,9 +15,8 @@ Companion docs:
 ## 1. Top-level shape
 
 A single Tauri window (`main`, 1280×820, min 1024×640) hosts a React 19 +
-TypeScript SPA styled to feel Spotify-like, with a switchable theme
-system (Dark default, plus Light, Vintage I, Vintage II — see
-[UI.md §9](UI.md)). The Rust side is intentionally thin: it exists to
+TypeScript SPA with a switchable theme system (Dark default, plus Light,
+Vintage I, Vintage II — see [UI.md §9](UI.md)). The Rust side is intentionally thin: it exists to
 proxy archive.org so the app can hold a project-identifying User-Agent,
 enforce polite rate limits, and retry transient failures. Audio playback
 is done in the webview with the HTML5 `<audio>` element — no Rust audio

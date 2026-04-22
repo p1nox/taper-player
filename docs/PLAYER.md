@@ -225,6 +225,6 @@ state derived from `engine.state.context.showId === showId`.
 - No persistent "last played" restoration across sessions. The queue
   lives only in memory.
 - No equalizer, visualizer, or crossfade controls. Those were Webamp
-  features; we traded them for the integrated Spotify-style UX.
+  features; we traded them for the integrated multi-theme UX.
 - No keyboard shortcuts beyond the browser default (space play/pause is
   not wired).

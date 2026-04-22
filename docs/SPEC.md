@@ -4,7 +4,7 @@
 
 Taper Player is an open-source, cross-platform desktop music player dedicated
 to streaming the [Aadam Jacobs Collection](https://archive.org/details/aadamjacobs)
-from the Internet Archive. It pairs a Spotify-style browsing and playback
+from the Internet Archive. It pairs a multi-theme browsing and playback
 experience with a prebuilt index of the ~10,000-show collection so the archive
 is easy to explore, not just to query.
 
@@ -44,7 +44,7 @@ catalog in [UI.md §9](UI.md).)
 The architectural choices that drive the rest of this document:
 
 - **Tauri 2 + React 19 + TypeScript** as the application framework.
-- **Single integrated window** (Spotify-style layout) rather than two
+- **Single integrated window** (custom layout) rather than two
   windows or a Winamp-skinned shell. Originally the spec called for a
   Webamp-in-the-corner approach; the v0.1 pivot was to replace Webamp
   entirely with a custom UI and an HTML5 Audio engine so the player feels
@@ -65,7 +65,7 @@ The architectural choices that drive the rest of this document:
 ### 3.1 `taper-player` (this repo)
 
 The application. Tauri shell, Rust backend (HTTP proxy, IPC commands), React
-frontend, Spotify-style UI, all build/release configuration for macOS,
+frontend, multi-theme UI, all build/release configuration for macOS,
 Windows, and Linux.
 
 Directory layout:
@@ -306,7 +306,7 @@ show.
 
 ## 10. Roadmap
 
-**v0.1 (shipped):** Spotify-style UI, HTML5 Audio engine, library browse
+**v0.1 (shipped):** multi-theme UI, HTML5 Audio engine, library browse
 (search / artists / years / venues), full-page show detail with tracklist
 and MP3/FLAC toggle, always-visible player bar, back/forward navigation,
 GitHub-hosted index bundle with live-IA fallback, polite Rust proxy.
@@ -384,7 +384,7 @@ build-out:
 
 1. **Single window, Winamp-in-sidebar** — rejected because a boxed Winamp
    inside a modern shell felt like a mash-up rather than a cohesive app.
-2. **No Winamp at all** — landed. Custom Spotify-style UI with a bespoke
+2. **No Winamp at all** — landed. Custom multi-theme UI with a bespoke
    HTML5 audio engine. The player surface is now a 88 px bottom bar with
    inline SVG icons. The Winamp aesthetic later came back as the pure-CSS
    Vintage I theme, joined by Vintage II (Windows Media Player era);
