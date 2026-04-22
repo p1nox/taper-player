@@ -229,6 +229,8 @@ automatically — no extra step.
 
 ## 10. Release packaging
 
-Not yet wired in v0.1. `yarn tauri build` produces unsigned artifacts; a
-future task is to sign macOS and Windows builds, wire up
-`tauri.conf.json`'s updater config, and post GitHub Releases from CI.
+Multi-OS bundles are built in CI from a tag push — see
+[RELEASES.md](RELEASES.md) for the full flow. `yarn tauri build` still
+produces unsigned artifacts locally for the host platform. Signing
+(macOS Developer ID + notarization, Windows Authenticode) and
+`tauri.conf.json` updater wiring are v0.2+.

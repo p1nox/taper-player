@@ -1,3 +1,19 @@
+<p align="center">
+  <img src="public/logo.png" alt="Taper Player — No Tape Left Behind" width="220" />
+</p>
+
+<h1 align="center">taper-player 🎸</h1>
+
+<p align="center">
+  A fan-made, open-source desktop player for the
+  <a href="https://archive.org/details/aadamjacobs">Aadam Jacobs Collection</a>
+  on the Internet Archive.
+  <br />
+  Tauri 2 + React 19 + TypeScript, Spotify-style UI, HTML5 Audio engine.
+</p>
+
+---
+
 # taper-player 🎸
 
 A fan-made, open-source desktop player for the
@@ -81,6 +97,7 @@ open "src-tauri/target/release/bundle/macos/Taper Player.app"
 | [docs/PLAYER.md](docs/PLAYER.md) | `AudioEngine` state machine, `PlayerBar`, play-show flow. |
 | [docs/UI.md](docs/UI.md) | Design tokens, layout grid, view-by-view tour. |
 | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Dev setup, scripts, Tauri config, linting plans. |
+| [docs/RELEASES.md](docs/RELEASES.md) | CI release workflow, tagging flow, signing caveats. |
 
 ## Credits
 
