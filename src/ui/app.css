@@ -269,6 +269,24 @@ a {
   color: var(--fg);
 }
 
+.sp-topbar__ia {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  color: var(--fg-dim);
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+
+.sp-topbar__ia:hover {
+  color: var(--fg);
+  background: var(--bg-700);
+}
+
 .sp-topbar__menu {
   position: relative;
 }

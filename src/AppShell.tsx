@@ -13,6 +13,7 @@ import { RefreshDialog } from "./RefreshDialog";
 import { ThemeProvider, THEMES, useTheme, type ThemeKey } from "./theme/ThemeContext";
 
 const AJC_URL = "https://archive.org/details/aadamjacobs";
+const IA_DONATE_URL = "https://archive.org/donate";
 
 export function AppShell() {
   return (
@@ -162,6 +163,26 @@ function TopBar({ onOpenAbout }: { onOpenAbout: () => void }) {
             <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" />
             <polyline points="15 3 21 3 21 9" />
             <line x1="10" y1="14" x2="21" y2="3" />
+          </svg>
+        </a>
+        <a
+          href={IA_DONATE_URL}
+          className="sp-topbar__ia"
+          aria-label="Donate to the Internet Archive"
+          title="Donate to the Internet Archive"
+          onClick={(e) => {
+            e.preventDefault();
+            void openUrl(IA_DONATE_URL);
+          }}
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <polygon points="12 2 22 7 2 7" fill="currentColor" stroke="none" />
+            <line x1="3" y1="9" x2="21" y2="9" />
+            <line x1="5" y1="9" x2="5" y2="18" />
+            <line x1="9.5" y1="9" x2="9.5" y2="18" />
+            <line x1="14.5" y1="9" x2="14.5" y2="18" />
+            <line x1="19" y1="9" x2="19" y2="18" />
+            <line x1="2" y1="20" x2="22" y2="20" fill="currentColor" stroke="currentColor" strokeWidth="2" />
           </svg>
         </a>
         <ThemeSwitcher />
