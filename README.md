@@ -4,8 +4,6 @@
 
 <h1 align="center">taper-player 🎸</h1>
 
-# taper-player 🎸
-
 A fan-made, open-source desktop player for the
 [Aadam Jacobs Collection](https://archive.org/details/aadamjacobs) on the
 Internet Archive. Tauri 2 + React 19 + TypeScript with a multi-theme UI
