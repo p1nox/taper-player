@@ -30,6 +30,34 @@ archive.org's public endpoints.
   reachable. In-memory MiniSearch for fuzzy global search.
 - **MP3 VBR default, FLAC toggle** per show, selected on the show page.
 
+## Screenshots
+
+<p align="center">
+  <img src="public/playing-nirvana.png" alt="Playing a show in Taper Player" width="720" />
+</p>
+
+Four built-in themes — `dark` (default), `light`, `vintage-1` (Winamp-style),
+and `vintage-2` (Windows Media Player-style):
+
+<table>
+  <tr>
+    <td><img src="public/dark-theme.png" alt="Dark theme" width="100%" /></td>
+    <td><img src="public/light-theme.png" alt="Light theme" width="100%" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>dark</sub></td>
+    <td align="center"><sub>light</sub></td>
+  </tr>
+  <tr>
+    <td><img src="public/vintage-1-theme.png" alt="Vintage 1 (Winamp-style) theme" width="100%" /></td>
+    <td><img src="public/vintage-2-theme.png" alt="Vintage 2 (Windows Media Player-style) theme" width="100%" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>vintage-1 (Winamp)</sub></td>
+    <td align="center"><sub>vintage-2 (Windows Media Player)</sub></td>
+  </tr>
+</table>
+
 ## Prerequisites
 
 - **Node.js 18+** and **Yarn classic (1.x)** — `yarn.lock` is committed.
