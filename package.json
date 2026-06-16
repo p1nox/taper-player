@@ -2,6 +2,8 @@
   "name": "taper-player",
   "private": true,
   "version": "0.1.0",
+  "description": "Fan-made, non-commercial desktop player for the Aadam Jacobs Collection on the Internet Archive.",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",

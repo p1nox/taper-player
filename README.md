@@ -10,7 +10,10 @@ Internet Archive. Tauri 2 + React 19 + TypeScript with a multi-theme UI
 and an HTML5 Audio engine.
 
 This is a fan tribute, not an official project. It streams public recordings
-from archive.org and is unaffiliated with the AJC project.
+from archive.org and is unaffiliated with the AJC project. It is free and
+non-commercial — no ads, no tracking, no money is made from it, and it hosts
+or redistributes no audio of its own; everything is played directly from
+archive.org's public endpoints.
 
 ## At a glance
 
@@ -99,6 +102,16 @@ The collection and the work behind it:
 
 Taper Player is independent of and unaffiliated with any of the above.
 
+## Backstory
+
+I was having way too much fun listening to the collection in a browser tab,
+and figured it deserved a dedicated desktop app instead of hunting for the
+right tab every time. So I vibe-coded this with Claude Code — and now it just
+sits there playing the collection while I do anything else. 🎶
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+See [DISCLAIMER.md](DISCLAIMER.md) and [NOTICE](NOTICE) for the
+non-affiliation and non-commercial statement.

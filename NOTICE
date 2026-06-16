@@ -1,0 +1,16 @@
+Taper Player
+Copyright (c) 2026 Raul Pino
+Licensed under the MIT License. See LICENSE.
+
+This is a fan-made, non-commercial application. It is unaffiliated with Aadam
+Jacobs, the Aadam Jacobs Collection, the Internet Archive, or any associated
+party. See DISCLAIMER.md.
+
+Taper Player streams public recordings from the Internet Archive
+(https://archive.org). It hosts or redistributes no audio of its own. Each
+recording remains subject to the terms and license declared on its Internet
+Archive item page.
+
+Third-party components are distributed under their own licenses; see each
+dependency's license in node_modules/ (JS) and the Cargo dependency tree
+(Rust) for details.
