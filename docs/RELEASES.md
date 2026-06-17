@@ -27,32 +27,87 @@ built on [`tauri-apps/tauri-action`](https://github.com/tauri-apps/tauri-action)
   pushed tag name and attaches every artifact bundled under
   `src-tauri/target/release/bundle/` from each runner.
 
-## 2. Cutting a release
+## 2. Versioning — one source of truth
 
-1. Bump the version in all three places so they stay in sync:
-   - `package.json` → `"version"`
-   - `src-tauri/Cargo.toml` → `[package] version`
-   - `src-tauri/tauri.conf.json` → `"version"`
-2. Commit and tag:
+The app version lives in **`package.json` only**. Everything user-facing
+derives from it:
+
+- `tauri.conf.json` has `"version": "../package.json"`, so the bundle,
+  installer, and `CFBundleShortVersionString` all read package.json.
+- The About modal calls `getVersion()` at runtime — no hardcoded string.
+
+Two numbers are intentionally **not** tied to package.json:
+
+- `src-tauri/Cargo.toml` `[package] version` — this is the Rust *crate*
+  version, not the app version. Nobody sees it; leave it. (`cargo set-version`
+  syncs it if the mismatch bothers you.)
+- The `User-Agent` in `src-tauri/src/ia.rs` — deliberately coarse
+  (`TaperPlayer/0.1`). It identifies the app to archive.org; patch precision
+  is noise. Bump only on a major/minor change.
+
+## 3. Cutting a release — step by step
+
+Tag-first. **Do not create the release in the GitHub UI** — a *draft* release
+made in the UI does not push a git tag, so CI never runs; a *published* one
+goes live empty for ~15 min until the build attaches binaries. Let CI build
+the draft for you instead.
+
+### Pre-flight (on a clean `main`)
+
+1. `git status` is clean and you're on `main`, up to date with `origin`.
+2. Smoke-test the build locally:
    ```sh
-   git commit -am "v0.2.0"
-   git tag v0.2.0
-   git push && git push --tags
+   yarn build                                          # tsc + vite
+   cargo check --manifest-path src-tauri/Cargo.toml    # Rust type check
    ```
-3. Watch the `Release` workflow under the repo's **Actions** tab. When all
-   three matrix jobs are green, the draft Release shows up under
-   **Releases**.
-4. Review the attached artifacts (install at least one per OS if you can),
-   edit the release notes, and click **Publish release**.
+3. Open the app once (`yarn tauri dev`) and confirm playback works from a
+   cold start — index loads and a show plays.
+4. Have your release notes ready (see §3.1). Screenshots in `public/` current?
 
-## 3. Manual dry runs
+### Tag and build
+
+5. Bump + tag in one step (creates the `v*` tag the workflow triggers on):
+   ```sh
+   yarn version --new-version 0.2.0
+   git push --follow-tags
+   ```
+   (Or bump `package.json` by hand, commit, then
+   `git tag v0.2.0 && git push --follow-tags`.)
+6. Watch the **Actions → Release** run. Cold build ~20–25 min. When all three
+   matrix jobs (macOS / Ubuntu / Windows) are green, a **draft** Release
+   appears under **Releases** with every OS's artifacts attached.
+
+### Verify and publish
+
+7. Download at least one artifact per OS and confirm it launches (right-click
+   → Open on macOS to clear Gatekeeper — see §5).
+8. Confirm all expected files are attached: `.dmg` (macOS universal),
+   `.msi` (Windows), `.AppImage` + `.deb` (Linux). Missing one OS → re-run
+   that matrix job (§6).
+9. Replace the canned draft body with your real release notes.
+10. Click **Publish release**.
+
+### Post-release
+
+11. `git pull` so the local tag/refs match, and sanity-check the published
+    release page renders correctly.
+12. Bump `package.json` to the next dev version if you track one, otherwise
+    you're done.
+
+### 3.1 Release notes
+
+Lead with the unsigned-install steps (most common first-launch confusion),
+then features, then downloads. The v0.1.0 description is the template; keep the
+"fan tribute / non-commercial / unaffiliated" line in every release.
+
+## 4. Manual dry runs
 
 Trigger the workflow from the **Actions → Release → Run workflow** button
 to build the current `HEAD` without publishing a tag. The resulting draft
 Release is tagged `v<version>-<run-number>` (e.g. `v0.1.0-7`) so it can't
 collide with a real release. Delete the draft when you're done.
 
-## 4. Unsigned bundles
+## 5. Unsigned bundles
 
 Bundles in v0.1 are **unsigned**. On first launch:
 
@@ -72,7 +127,7 @@ Signing is a v0.2+ task. It requires:
 - **Linux:** not required for `.AppImage` / `.deb`; optional GPG signing
   for apt repos.
 
-## 5. Troubleshooting
+## 6. Troubleshooting
 
 **All three jobs fail on the `Build and release` step with a permissions
 error.** The workflow needs `permissions: contents: write` on the job
