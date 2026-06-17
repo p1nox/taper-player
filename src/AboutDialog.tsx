@@ -1,11 +1,17 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { marked } from "marked";
 import { openUrl } from "@tauri-apps/plugin-opener";
+import { getVersion } from "@tauri-apps/api/app";
 import aboutMd from "./ui/about.md?raw";
 
 const html = marked.parse(aboutMd, { async: false }) as string;
 
 export function AboutDialog({ onClose }: { onClose: () => void }) {
+  const [version, setVersion] = useState("");
+  useEffect(() => {
+    void getVersion().then(setVersion);
+  }, []);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -35,6 +41,7 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
           ×
         </button>
         <img src="/logo.png" alt="Taper Player" className="about-dialog__logo" />
+        {version && <p className="about-dialog__version">v{version}</p>}
         <div
           className="about-dialog__body"
           onClick={onBodyClick}

@@ -1710,10 +1710,17 @@ a {
 
 .about-dialog__logo {
   display: block;
-  margin: 8px auto 20px;
+  margin: 8px auto 8px;
   max-width: 240px;
   width: 100%;
   height: auto;
+}
+
+.about-dialog__version {
+  margin: 0 0 20px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--fg-muted);
 }
 
 .about-dialog__body {
