@@ -2,15 +2,15 @@
 
 Taper Player is a Tauri 2 desktop app that streams the
 [Aadam Jacobs Collection](https://archive.org/details/aadamjacobs) from the
-Internet Archive. This document describes how the v0.1 codebase is laid out
+Internet Archive. This document describes how the codebase is laid out
 and how data flows between the Rust backend and the React frontend.
 
 Companion docs:
-- [DATA.md](DATA.md) — index pipeline, IA proxy, MiniSearch, cache layer.
+- [DATA.md](DATA.md) — index loader, IA proxy, MiniSearch, cache layer.
 - [PLAYER.md](PLAYER.md) — `AudioEngine`, `PlayerBar`, play-show flow.
 - [UI.md](UI.md) — layout, design tokens, view-by-view tour.
 - [DEVELOPMENT.md](DEVELOPMENT.md) — dev setup, scripts, Tauri config.
-- [SPEC.md](SPEC.md) — product-level v0.1 specification.
+- [SPEC.md](SPEC.md) — product-level specification and roadmap notes.
 
 ## 1. Top-level shape
 
@@ -26,10 +26,10 @@ pipeline, no native player.
 ┌────────────────────────────── Tauri window ──────────────────────────────┐
 │                                                                          │
 │  ┌─ TopBar (back/forward, home, search, archive.org link) ──────────┐    │
-│  ├─ Sidebar (Library: Search / Artists / Years / Venues) ─ Content ─┤    │
+│  ├─ Sidebar (Search / Likes / Recent / Artists / Years / Venues) ───┤    │
 │  │                                                                  │    │
-│  │  MainContent routes to SearchView / ArtistsView / YearsView /    │    │
-│  │  VenuesView / ShowView based on the nav stack.                   │    │
+│  │  MainContent routes to SearchView / LikesView / HistoryView /    │    │
+│  │  ArtistsView / YearsView / VenuesView / ShowView.                │    │
 │  │                                                                  │    │
 │  └──────────────────────────────────────────────────────────────────┘    │
 │  ┌─ PlayerBar (always visible: track, transport, scrubber, volume) ─┐    │
@@ -58,6 +58,8 @@ taper-player/
 │   ├── nav.tsx                   # NavProvider (router: back/forward stack, search query)
 │   ├── browse/
 │   │   ├── SearchView.tsx        # MiniSearch-backed results list
+│   │   ├── LikesView.tsx         # Local liked shows and tracks
+│   │   ├── HistoryView.tsx       # Local recent listening history
 │   │   ├── ArtistsView.tsx       # Split: alphabetized artists | their shows
 │   │   ├── YearsView.tsx         # Year card grid | shows for the selected year
 │   │   ├── VenuesView.tsx        # Split with count/name sort toggle
@@ -68,7 +70,7 @@ taper-player/
 │   ├── data/
 │   │   ├── types.ts              # Show, ShowDetail, TrackFile, IndexMeta, PreferredFormat
 │   │   ├── ia.ts                 # IPC wrappers + normalizeSearchDoc/normalizeMetadata
-│   │   ├── index.ts              # loadIndex(): cache → GitHub → live-IA fallback
+│   │   ├── index.ts              # loadIndex(): cache → live IA search
 │   │   └── IndexContext.tsx      # IndexProvider (bootstraps loadIndex once)
 │   ├── player/
 │   │   ├── engine.ts             # AudioEngine class (HTML5 Audio wrapper)
@@ -138,14 +140,11 @@ global state, not per-view state.
 Three discrete data flows, minimally coupled:
 
 **Index load (once per session).** `IndexProvider` calls `loadIndex()` which
-1) reads a cached bundle from `localStorage`, 2) falls back to GitHub raw
-(`taper-player-index/main/data/*.json`), 3) falls back to live paginated IA
-advanced search through `invoke("ia_search")`. A cached load kicks off a
-silent background revalidation against GitHub. When a fresher bundle is
-fetched, it dispatches a `taper-player:index-updated` CustomEvent that any
-interested code can subscribe to (current views simply pick up the new
-state on next mount). `loadIndex` returns `{ shows, search, meta, source }`
-where `search` is a MiniSearch instance built in-memory from `shows`.
+1) reads a cached bundle from `localStorage`, then 2) falls back to live
+paginated IA advanced search through `invoke("ia_search")`. Refresh
+collection bypasses the cache and rebuilds from live IA search. `loadIndex`
+returns `{ shows, search, meta, source }` where `search` is a MiniSearch
+instance built in-memory from `shows`.
 
 **Show open (per navigation).** When the user lands on a `ShowView`,
 `useEffect([showId])` calls `invoke("ia_metadata", { identifier })` through

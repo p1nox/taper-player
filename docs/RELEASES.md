@@ -97,8 +97,8 @@ the draft for you instead.
 ### 3.1 Release notes
 
 Lead with the unsigned-install steps (most common first-launch confusion),
-then features, then downloads. The v0.1.0 description is the template; keep the
-"fan tribute / non-commercial / unaffiliated" line in every release.
+then features, then downloads. Keep the "fan tribute / non-commercial /
+unaffiliated" line in every release.
 
 ## 4. Manual dry runs
 
@@ -109,13 +109,13 @@ collide with a real release. Delete the draft when you're done.
 
 ## 5. Unsigned bundles
 
-Bundles in v0.1 are **unsigned**. On first launch:
+Current bundles are **unsigned**. On first launch:
 
 - **macOS Gatekeeper:** right-click the `.app` → Open, or `xattr -d com.apple.quarantine "Taper Player.app"`.
 - **Windows SmartScreen:** "More info → Run anyway".
 - **Linux:** no warning; the `.AppImage` just runs (after `chmod +x`).
 
-Signing is a v0.2+ task. It requires:
+Signing is a future task. It requires:
 
 - **macOS:** Apple Developer ID certificate ($99/yr) + notarization via
   `xcrun notarytool`. `tauri-action` supports the full flow via the

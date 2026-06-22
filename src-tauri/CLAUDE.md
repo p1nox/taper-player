@@ -34,7 +34,7 @@ frontend ([../src/data/ia.ts](../src/data/ia.ts)), not here.
 - **Stay thin.** No audio pipeline, no cache, no DB, no disk writes.
   Persistence is `localStorage` in the webview.
 - **Polite client contract:**
-  - `User-Agent: TaperPlayer/0.1 (+https://github.com/mnemonica-ai/taper-player)`
+  - `User-Agent: TaperPlayer/0.1 (+https://github.com/p1nox/taper-player)`
   - 30-second request timeout
   - `Semaphore::new(4)` — max 4 in-flight requests to archive.org
   - 200 ms minimum gap between successive requests

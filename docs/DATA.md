@@ -1,9 +1,9 @@
 # Data layer
 
-Everything the app knows about shows either comes from the Rust-proxied
-Internet Archive APIs or from a prebuilt index hosted as static JSON on
-GitHub. This doc covers the IA proxy, the index pipeline, the in-process
-MiniSearch instance, and the runtime cache/revalidation loop.
+Everything the app knows about shows comes from the Rust-proxied Internet
+Archive APIs. The app builds a local show index from archive.org's advanced
+search endpoint, stores it in `localStorage`, and rebuilds an in-memory
+MiniSearch instance on each launch.
 
 ## 1. The Rust proxy (`src-tauri/src/ia.rs`)
 
@@ -21,7 +21,7 @@ async fn ia_metadata(state: State<IaClient>, identifier: String) -> Result<Value
 Shared infrastructure in [`IaClient`](../src-tauri/src/ia.rs):
 
 - **Single `reqwest::Client`** built once with
-  `User-Agent: TaperPlayer/0.1 (+https://github.com/mnemonica-ai/taper-player)`
+  `User-Agent: TaperPlayer/0.1 (+https://github.com/p1nox/taper-player)`
   and a 30s timeout. rustls-tls avoids an OpenSSL build dependency.
 - **Concurrency cap** via `tokio::sync::Semaphore::new(4)`. No more than
   four requests to archive.org are in flight at once, regardless of how
@@ -37,9 +37,9 @@ Shared infrastructure in [`IaClient`](../src-tauri/src/ia.rs):
   `/` before building the URL — a tiny but real defense against path-escape
   nonsense reaching archive.org.
 
-`ia_search` is only called by the live-IA fallback path (see §4). Normal
-steady-state traffic is `ia_metadata` per show-open, one request per user
-navigation.
+`ia_search` is called when the local show index is missing or the user
+chooses Refresh collection. Normal steady-state traffic after the index has
+loaded is `ia_metadata` per show-open, one request per user navigation.
 
 ## 2. The data model (`src/data/types.ts`)
 
@@ -48,7 +48,7 @@ could be missing from IA is typed as nullable — the normalizers never
 throw, they emit `null`.
 
 ```ts
-interface Show {                 // one per row in shows.min.json
+interface Show {                 // one normalized archive.org search row
   id: string;                    // IA identifier (stable key)
   creator: string | null;
   creatorNormalized: string;     // lowercase, punctuation stripped, max 64 chars
@@ -121,26 +121,19 @@ For the per-show track list, `normalizeMetadata`:
 ## 4. Index load and cache (`src/data/index.ts`)
 
 `loadIndex()` is the bootstrap routine called once by `IndexProvider`. It
-tries three sources in order:
+tries two sources in order:
 
 1. **localStorage** (`taper-player:index:v1`): an instant-open path. If a
    cached `StoredCache = { meta, shows, savedAt }` exists, it's returned
-   immediately and a silent background revalidation kicks off against
-   GitHub.
-2. **GitHub raw** at
-   `https://raw.githubusercontent.com/mnemonica-ai/taper-player-data/main/data`,
-   fetching `meta.json` and `shows.min.json` in sequence. On success the
-   result is written to localStorage.
-3. **Live IA** via `iaSearch("collection:aadamjacobs", page)`, paginated
+   immediately.
+2. **Live IA** via `iaSearch("collection:aadamjacobs", page)`, paginated
    up to 50 pages of 1000 rows. Every page emits an `onProgress` update
    so the splash can say "Loading from Internet Archive… 3000 shows…".
    The result is synthesized into an `IndexMeta` and cached.
 
-`revalidate(current)` compares `meta.generatedAt` — if GitHub has a newer
-timestamp it rewrites the cache and dispatches a
-`taper-player:index-updated` CustomEvent on `window`. Views don't subscribe
-to that today (they pick up a refreshed cache on the next session), but it's
-there if a surface wants to live-swap the index.
+Refresh collection bypasses the cache, rebuilds the show index from live IA
+search, writes the new cache, and reports added / removed / updated rows in
+the refresh dialog.
 
 Cache failures are swallowed: `writeCache` catches quota exceptions (private
 browsing or full localStorage) and the next launch just re-fetches. There's
@@ -173,30 +166,11 @@ on every keystroke (cheap; no debouncing), then maps the hits back to
 `Show` objects via an id lookup. Results are capped at 500 and the empty
 query shows the first 300 rows as a browsable default.
 
-## 6. The index repo (`taper-player-index`)
+## 6. Single-repo launch model
 
-Not created yet (the app falls back to live IA search when the GitHub URL
-404s), but the shape is fixed:
-
-```
-taper-player-index/
-├── scripts/
-│   ├── build-index.mjs    # Node 20, paginates IA search, writes JSON artifacts
-│   └── validate.mjs       # Schema check on the generated files
-├── data/
-│   ├── shows.json         # Pretty-printed, committed for diffs (~3-5MB)
-│   ├── shows.min.json     # Minified, what the app fetches
-│   ├── search.index.json  # Pre-serialized MiniSearch (not yet used at runtime)
-│   └── meta.json          # { generatedAt, count, schemaVersion }
-├── .github/workflows/
-│   └── build-index.yml    # Daily run at 07:00 UTC
-└── README.md
-```
-
-The app currently builds MiniSearch from `shows.min.json` at load time; a
-future optimization is to download the prebuilt `search.index.json` and
-`MiniSearch.loadJSON()` it. That shaves the index-build cost at startup on
-low-end devices.
+The launch build keeps the show index inside the desktop app's local cache.
+That leaves one public repo to share, one release surface to maintain, and no
+extra static-data publishing workflow.
 
 ## 7. Why no Rust-side cache
 

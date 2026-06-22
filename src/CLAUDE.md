@@ -12,8 +12,8 @@ version for anyone touching code under `src/`.
   `<MainContent />` + `<PlayerBar />`.
 - [MainContent.tsx](MainContent.tsx) → routes `nav.current` to a view.
 - [nav.tsx](nav.tsx) → 15-line `{ stack, cursor }` router + search query.
-- [browse/](browse/) → SearchView / ArtistsView / YearsView / VenuesView
-  + shared `ShowList`, `helpers.ts`.
+- [browse/](browse/) → SearchView / LikesView / HistoryView /
+  ArtistsView / YearsView / VenuesView + shared `ShowList`, `helpers.ts`.
 - [views/ShowView.tsx](views/ShowView.tsx) → full-page show detail.
 - [data/](data/) → `types.ts`, `ia.ts` (IPC + normalizers),
   `index.ts` (loadIndex), `IndexContext.tsx`.
@@ -61,10 +61,8 @@ version for anyone touching code under `src/`.
 ## Index bootstrap
 
 `IndexProvider` triggers `loadIndex()` once on mount:
-`localStorage` → GitHub raw → live IA paginated search. Cached loads
-kick off a silent revalidation and fire a
-`taper-player:index-updated` CustomEvent on `window` when a newer bundle
-lands. See [../docs/DATA.md](../docs/DATA.md).
+`localStorage` → live IA paginated search. Refresh collection bypasses the
+cache and rebuilds from live IA. See [../docs/DATA.md](../docs/DATA.md).
 
 ## CSS rules
 

@@ -18,17 +18,37 @@ archive.org's public endpoints.
 ## At a glance
 
 - **Single integrated window** — top bar with search and back/forward, left
-  Your-Library sidebar (Search / Artists / Years / Venues), main content
-  panel, always-visible bottom player bar.
+  Your-Library sidebar (Search / Likes / Recent / Artists / Years /
+  Venues), main content panel, always-visible bottom player bar.
 - **Custom HTML5 `AudioEngine`** — queue, shuffle, repeat, seek, volume.
   No Webamp, no native audio pipeline.
 - **Polite Rust proxy** to archive.org — 4 concurrent, 200 ms min gap,
   retry/backoff on 429/503/5xx, project-identifying `User-Agent`.
-- **Hybrid index** — prebuilt show manifest from `taper-player-index`
-  fetched over `raw.githubusercontent.com`, cached in `localStorage`, with
-  a live paginated IA advanced-search fallback if the manifest isn't
-  reachable. In-memory MiniSearch for fuzzy global search.
+- **Live collection index** — loads the Aadam Jacobs Collection through
+  archive.org's advanced search API, then caches the normalized show index
+  in `localStorage` for faster future launches. In-memory MiniSearch powers
+  fuzzy global search.
+- **Likes and listening history** — liked shows/tracks and recent plays are
+  stored locally in the app.
 - **MP3 VBR default, FLAC toggle** per show, selected on the show page.
+
+## Downloads and unsigned installer warning
+
+Downloads are attached to the
+[GitHub Releases](https://github.com/p1nox/taper-player/releases)
+page for macOS, Windows, and Linux.
+
+The current builds are **unsigned**:
+
+- **macOS:** Gatekeeper may block the first launch. Right-click
+  `Taper Player.app` and choose **Open**.
+- **Windows:** SmartScreen may warn. Choose **More info** →
+  **Run anyway** if you trust this build.
+- **Linux:** make the AppImage executable if needed:
+  `chmod +x Taper*.AppImage`.
+
+This is expected for the first public release. The app is open source,
+free, non-commercial, and does not include ads or tracking.
 
 ## Screenshots
 
@@ -110,7 +130,7 @@ open "src-tauri/target/release/bundle/macos/Taper Player.app"
 
 | Doc | What's in it |
 |-----|--------------|
-| [docs/SPEC.md](docs/SPEC.md) | Product spec for v0.1 — goals, scope, acceptance. |
+| [docs/SPEC.md](docs/SPEC.md) | Product spec and roadmap notes. |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Directory layout, provider composition, data flow diagrams. |
 | [docs/DATA.md](docs/DATA.md) | IA proxy, normalizers, index loader, cache, MiniSearch. |
 | [docs/PLAYER.md](docs/PLAYER.md) | `AudioEngine` state machine, `PlayerBar`, play-show flow. |

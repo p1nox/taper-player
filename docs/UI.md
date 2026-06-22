@@ -107,8 +107,10 @@ The search input is focused on mount via `useEffect(() => inputRef.current?.focu
 A 260-px dark panel with:
 
 - **Brand** — "Your Library" label, muted.
-- **Nav** — four items with icon + label + hint:
+- **Nav** — six items with icon + label + hint:
   - Search · "All shows"
+  - Likes · "Favorites"
+  - Recent · "Last 100 songs"
   - Artists · "By performer"
   - Years · "By recording year"
   - Venues · "By place"
@@ -117,7 +119,7 @@ A 260-px dark panel with:
   selector reads `current.tab` if the route is a tab, `null` otherwise —
   so when a show is open no sidebar item is highlighted.
 - **Meta footer** — shows total count, index source
-  (`localStorage` / `github` / `ia`), and the `generatedAt` date (just the
+  (`localStorage` / `ia`), and the `generatedAt` date (just the
   `YYYY-MM-DD` slice). Only rendered when the index has loaded.
 
 Icons are inline SVG (defined as JSX literals in the items array) so
@@ -137,7 +139,18 @@ subtitle with `N of M shows`, then a `<ShowList />` of hits. Defaults to
 the first 300 shows when the query is empty. Uses MiniSearch with
 `{ prefix: true, fuzzy: 0.2 }`; results capped at 500.
 
-### 5.2 `ArtistsView`
+### 5.2 `LikesView`
+
+Local-only liked shows and liked tracks. Hearts on show rows and track rows
+write to `localStorage`; the Likes view reads those IDs back and joins show
+likes against the loaded index.
+
+### 5.3 `HistoryView`
+
+Local-only listening history, capped to the 100 most recent songs. The view
+can replay a history entry directly and includes a clear-history action.
+
+### 5.4 `ArtistsView`
 
 A **split** layout (`.sp-view--split`): 280-px left pane + `1fr` right
 pane.
@@ -148,20 +161,20 @@ pane.
   the group.
 - Right — `<ShowList />` for the selected artist, date-ascending.
 
-### 5.3 `YearsView`
+### 5.5 `YearsView`
 
 A **stacked** layout: year-card grid at the top, then a `<ShowList />` for
 the selected year below. Year cards are `.sp-year-card` tiles with a big
 year number and a "N shows" subtitle; the active card highlights green.
 
-### 5.4 `VenuesView`
+### 5.6 `VenuesView`
 
 Split layout (same shell as Artists). The left pane has a sort toggle
 (`Count` / `Name` chips) driven by `useState<SortMode>` local to the view.
 Venue keys are lowercased venue names, so `"Tut's"` and `"tut's"`
 collapse.
 
-### 5.5 `ShowView`
+### 5.7 `ShowView`
 
 The only non-tab route. Full-page layout:
 

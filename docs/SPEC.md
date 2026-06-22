@@ -5,20 +5,21 @@
 Taper Player is an open-source, cross-platform desktop music player dedicated
 to streaming the [Aadam Jacobs Collection](https://archive.org/details/aadamjacobs)
 from the Internet Archive. It pairs a multi-theme browsing and playback
-experience with a prebuilt index of the ~10,000-show collection so the archive
-is easy to explore, not just to query.
+experience with a locally cached index of the ~10,000-show collection so the
+archive is easy to explore, not just to query.
 
 This document is the v0.1 product spec and acceptance record. For
 implementation detail, see the companion docs:
 
 - [ARCHITECTURE.md](ARCHITECTURE.md) — directory layout, runtime composition,
   data flow.
-- [DATA.md](DATA.md) — IA proxy, normalizers, index pipeline, cache.
+- [DATA.md](DATA.md) — IA proxy, normalizers, index loader, cache.
 - [PLAYER.md](PLAYER.md) — `AudioEngine` internals, playback flows.
 - [UI.md](UI.md) — layout, design tokens, view-by-view tour.
 - [DEVELOPMENT.md](DEVELOPMENT.md) — setup, scripts, Tauri config.
 
-Anything marked "v0.2+" is explicitly out of scope for this release.
+Anything marked as future work is explicitly out of scope for the current
+launch release.
 
 ---
 
@@ -49,16 +50,15 @@ The architectural choices that drive the rest of this document:
   Webamp-in-the-corner approach; the v0.1 pivot was to replace Webamp
   entirely with a custom UI and an HTML5 Audio engine so the player feels
   native rather than emulated.
-- **Hybrid metadata strategy:** a GitHub-hosted index bundle for fast
-  startup, with a live Internet Archive fallback if the index isn't
-  reachable.
+- **Live metadata strategy:** build the show index from Internet Archive
+  advanced search, then cache the normalized result locally for fast
+  future launches.
 - **MP3 VBR default** for streaming with a per-show FLAC toggle.
 - **Streaming only** — no offline cache in v0.1.
 - **MVP scope:** player + library (search / artists / years / venues) +
   show detail. Nothing else.
-- **Two MIT repositories:** `taper-player` (the app, this repo) and
-  `taper-player-index` (the metadata pipeline, not yet created — the app
-  falls back to live IA search until it exists).
+- **Single public repository:** `taper-player` contains the app,
+  documentation, release workflow, and all launch assets.
 
 ## 3. Repositories
 
@@ -96,36 +96,9 @@ taper-player/
 └── package.json
 ```
 
-### 3.2 `taper-player-index`
-
-The metadata repo. Not yet created — the app falls back to live IA search
-when it isn't available. Planned layout:
-
-```
-taper-player-index/
-├── scripts/
-│   ├── build-index.mjs    # Pulls IA, normalizes, writes JSON artifacts
-│   └── validate.mjs       # Schema check
-├── data/
-│   ├── shows.json         # Pretty array of shows (committed, ~3-5MB)
-│   ├── shows.min.json     # Minified runtime copy
-│   ├── search.index.json  # Pre-serialized MiniSearch index
-│   └── meta.json          # { generatedAt, count, schemaVersion }
-├── .github/workflows/
-│   └── build-index.yml    # Daily run at 07:00 UTC
-├── SCHEMA.md
-├── README.md
-└── LICENSE                # MIT
-```
-
-The app fetches from
-`https://raw.githubusercontent.com/mnemonica-ai/taper-player-data/main/data/`
-directly — no CDN, no Pages. Single-digit-MB files pulled once per session
-don't warrant more infrastructure.
-
 ## 4. Data model
 
-### 4.1 Show record (stored in `shows.min.json`)
+### 4.1 Show record (cached in `localStorage`)
 
 Each show is a flat object. `id` is the IA item identifier exactly as it
 appears in `archive.org/details/<id>` — the stable key that maps back to
@@ -166,18 +139,15 @@ by track number, and builds URLs as
 
 ### 4.3 Search index
 
-Runtime MiniSearch v7 index built in-memory from `shows.min.json`. Fields:
+Runtime MiniSearch v7 index built in-memory from the normalized show array. Fields:
 `creator`, `venue`, `city`, `title`, `year`. Boosts: `creator: 3`,
 `venue: 1.5`, `city: 1.2`. Prefix and fuzzy (0.2) matching on every
-keystroke; no debouncing needed at ~10k docs. (Future: download the
-prebuilt `search.index.json` from the index repo and `loadJSON()` it to
-skip the ~tens-of-milliseconds build cost.)
+keystroke; no debouncing needed at ~10k docs.
 
 ## 5. Internet Archive API usage
 
 Two endpoints cover everything. The first is advanced search, used by the
-app only as the fallback bootstrap and by the (planned) index build
-script:
+app to build or refresh the local show index:
 
 ```
 GET https://archive.org/advancedsearch.php
@@ -218,7 +188,7 @@ async fn ia_metadata(identifier: String) -> Result<serde_json::Value, String>;
 async fn ia_search(query: String, page: u32) -> Result<serde_json::Value, String>;
 ```
 
-`User-Agent: TaperPlayer/0.1 (+https://github.com/mnemonica-ai/taper-player)`.
+`User-Agent: TaperPlayer/0.1 (+https://github.com/p1nox/taper-player)`.
 30-second HTTP timeout. Identifier validation rejects empty strings and
 anything containing `/`.
 
@@ -271,10 +241,9 @@ or `{ kind: "show", showId }`. The top-bar arrows map directly to
 ### 7.3 Index loader
 
 On first render, `IndexProvider` calls `loadIndex()` which tries cache →
-GitHub → live IA in order. The splash panel shows the stage name while
-loading. A cached load triggers a silent background revalidation against
-GitHub and dispatches `taper-player:index-updated` if the timestamp is
-newer. See [DATA.md §4](DATA.md).
+live IA in order. The splash panel shows the stage name while loading.
+Refresh collection bypasses the cache and rebuilds the index from live IA.
+See [DATA.md §4](DATA.md).
 
 ## 8. Build and package
 
@@ -283,7 +252,7 @@ Tauri handles all three targets with `yarn tauri build`. Release artifacts:
 `.AppImage` / `.deb` for Linux. All attached to GitHub Releases; no
 separate download site.
 
-The auto-updater is a v0.2+ concern. For v0.1, the README points users to
+The auto-updater is a future concern. For now, the README points users to
 the Releases page.
 
 ## 9. Etiquette and attribution
@@ -309,24 +278,22 @@ show.
 **v0.1 (shipped):** multi-theme UI, HTML5 Audio engine, library browse
 (search / artists / years / venues), full-page show detail with tracklist
 and MP3/FLAC toggle, always-visible player bar, back/forward navigation,
-GitHub-hosted index bundle with live-IA fallback, polite Rust proxy.
+live IA index with local cache, polite Rust proxy.
 
-**v0.2:** the features that didn't quite make v0.1 but are low-risk
-additions:
+**v0.2.0 (shipped):** launch release with GitHub-built desktop artifacts,
+liked shows/tracks, listening history, manual collection refresh, refreshed
+icons, and updated release documentation.
 
-- Favorites (starred shows persisted in `localStorage`).
+**v0.3:** low-risk additions and hardening:
+
 - "Surprise me" — play a random show.
-- "Recently played" list.
 - Gapless / crossfade playback within a show.
 - Vitest unit tests for the normalizer and nav helpers.
 - Space-bar play/pause and other keyboard shortcuts.
-- Ship `taper-player-index` and consume the prebuilt `search.index.json`
-  via `MiniSearch.loadJSON()`.
-
-**v0.3:** additional theme variants beyond the four shipped in v0.1
-(Dark, Light, Vintage I, Vintage II) — e.g. a "taper" skin, or
-accessibility-tuned high-contrast variants. Theme plumbing is already in
-place, so this is pure CSS.
+- Additional theme variants beyond the four shipped in v0.1 (Dark, Light,
+  Vintage I, Vintage II) — e.g. a "taper" skin, or accessibility-tuned
+  high-contrast variants. Theme plumbing is already in place, so this is
+  pure CSS.
 
 **v0.4+:** offline download of individual shows with user-managed storage,
 last.fm scrobbling, code-signed installers with auto-update, a companion
@@ -360,8 +327,8 @@ The MVP is done when all of the following are true; all ticked as of
 
 - [x] App launches into a single integrated window (no Webamp, no second
   window).
-- [x] Four library views populate from the real index: Search, Artists,
-  Years, Venues.
+- [x] Six library views populate from the real index and local state:
+  Search, Likes, Recent, Artists, Years, Venues.
 - [x] Global search returns ranked fuzzy results on every keystroke.
 - [x] Opening a show fetches live IA metadata and displays a tracklist.
 - [x] "Play show" starts HTML5 playback from the first track; the player
@@ -369,12 +336,12 @@ The MVP is done when all of the following are true; all ticked as of
 - [x] Double-clicking a tracklist row plays from that track.
 - [x] The MP3/FLAC toggle switches the derivative when FLAC is available.
 - [x] Back/forward navigation works across tabs and show pages.
-- [x] The cache survives relaunch (the index loads instantly on second
-  boot), and revalidation swaps in a fresher bundle when available.
+- [x] The cache survives relaunch, and Refresh collection can rebuild the
+  index from live IA search.
 - [x] README and docs credit Aadam Jacobs, the AJC team, and IA; the
   archive.org link is reachable from the top bar.
-- [ ] Signed-or-not installers exist for macOS, Windows, and Linux with
-  a GitHub Release. (v0.1 ships from source; release automation is v0.2.)
+- [x] Unsigned installers exist for macOS, Windows, and Linux with a
+  GitHub Release.
 
 ## 13. Migration notes (from the original v0.1 draft)
 

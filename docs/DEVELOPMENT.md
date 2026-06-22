@@ -151,10 +151,10 @@ transitions) is an obvious v0.2 follow-up.
 - **IA rate limits** — the proxy caps you at 4 concurrent / 200 ms-gap.
   If you see `archive.org HTTP 429`, it's upstream, not us. The retry
   loop will back off automatically.
-- **Index revalidation** — after a cached load the engine re-fetches
-  GitHub in the background; on a mismatched timestamp it fires a
-  `taper-player:index-updated` CustomEvent on `window`. Listen for that
-  event in the devtools console to confirm revalidation is happening.
+- **Index refresh** — after a cached load, use the top-right menu's
+  Refresh collection action to bypass the cache and rebuild the index from
+  live Internet Archive search. The refresh dialog reports added, updated,
+  and removed rows.
 - **Clear the cached index** — `localStorage.removeItem("taper-player:index:v1")`
   in devtools, then reload.
 
