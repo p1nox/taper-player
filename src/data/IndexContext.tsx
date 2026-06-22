@@ -46,7 +46,6 @@ export function useIndex(): IndexContextValue {
 
 const STAGE_LABELS: Record<string, string> = {
   cache: "Using cached index",
-  github: "Fetching index from GitHub",
   ia: "Loading from Internet Archive",
 };
 

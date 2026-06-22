@@ -2,15 +2,13 @@ import MiniSearch from "minisearch";
 import { iaSearch, normalizeSearchDoc } from "./ia";
 import type { IndexMeta, Show } from "./types";
 
-const INDEX_BASE =
-  "https://raw.githubusercontent.com/mnemonica-ai/taper-player-data/main/data";
 const LS_KEY = "taper-player:index:v1";
 
 export interface LoadedIndex {
   shows: Show[];
   search: MiniSearch<Show>;
   meta: IndexMeta;
-  source: "github" | "localStorage" | "ia";
+  source: "localStorage" | "ia";
 }
 
 const SEARCH_FIELDS = ["creator", "venue", "city", "title", "year"];
@@ -77,22 +75,6 @@ function writeCache(cache: StoredCache): void {
   }
 }
 
-async function fetchJson<T>(url: string): Promise<T> {
-  const r = await fetch(url, { cache: "no-store" });
-  if (!r.ok) throw new Error(`${url} — HTTP ${r.status}`);
-  return (await r.json()) as T;
-}
-
-async function fetchFromGitHub(): Promise<{ shows: Show[]; meta: IndexMeta } | null> {
-  try {
-    const meta = await fetchJson<IndexMeta>(`${INDEX_BASE}/meta.json`);
-    const shows = await fetchJson<Show[]>(`${INDEX_BASE}/shows.min.json`);
-    return { shows, meta };
-  } catch {
-    return null;
-  }
-}
-
 async function fetchFromIa(
   onProgress?: (count: number) => void,
 ): Promise<{ shows: Show[]; meta: IndexMeta }> {
@@ -130,37 +112,12 @@ export async function loadIndex(opts: LoadOptions = {}): Promise<LoadedIndex> {
     if (cache) {
       onProgress?.("cache", `${cache.shows.length} shows (cached)`);
       const search = buildSearch(cache.shows);
-      void revalidate(cache.meta);
       return { shows: cache.shows, search, meta: cache.meta, source: "localStorage" };
     }
-  }
-
-  onProgress?.("github", "fetching index");
-  const gh = await fetchFromGitHub();
-  if (gh) {
-    writeCache({ meta: gh.meta, shows: gh.shows, savedAt: new Date().toISOString() });
-    onProgress?.("github", `${gh.shows.length} shows`);
-    return { ...gh, search: buildSearch(gh.shows), source: "github" };
   }
 
   onProgress?.("ia", "loading live from Internet Archive…");
   const ia = await fetchFromIa((n) => onProgress?.("ia", `${n} shows…`));
   writeCache({ meta: ia.meta, shows: ia.shows, savedAt: new Date().toISOString() });
   return { ...ia, search: buildSearch(ia.shows), source: "ia" };
-}
-
-async function revalidate(current: IndexMeta): Promise<void> {
-  try {
-    const meta = await fetchJson<IndexMeta>(`${INDEX_BASE}/meta.json`);
-    if (meta.generatedAt === current.generatedAt) return;
-    const shows = await fetchJson<Show[]>(`${INDEX_BASE}/shows.min.json`);
-    writeCache({ meta, shows, savedAt: new Date().toISOString() });
-    window.dispatchEvent(
-      new CustomEvent("taper-player:index-updated", {
-        detail: { meta, shows },
-      }),
-    );
-  } catch {
-    // Silent fail — we already have a usable cached index.
-  }
 }

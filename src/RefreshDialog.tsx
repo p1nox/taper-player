@@ -71,7 +71,6 @@ export function RefreshDialog() {
 }
 
 const SOURCE_LABELS: Record<RefreshResult["source"], string> = {
-  github: "GitHub mirror",
   ia: "Internet Archive (live)",
   localStorage: "Local cache",
 };
